@@ -77,4 +77,4 @@ npm run dev
 npm run build
 ```
 
-The dev server will run at: **http://127.0.0.1:5173/**
+The dev server will run at: **https://ameena-portfolio-five.vercel.app/**
