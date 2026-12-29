@@ -1,66 +1,208 @@
-import React, { useState } from 'react';
-import { Mail, MapPin, Send, CheckCircle2, Github, Linkedin, Instagram, Sparkles, Heart, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Mail, MapPin, Send, CheckCircle2, Github, Linkedin, Instagram, Sparkles, AlertCircle, Loader2, RotateCcw } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
+type FormFields = {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  botcheck: boolean;
+};
+
+type FormErrors = Partial<Record<'name' | 'email' | 'subject' | 'message', string>>;
+
+const INITIAL_FORM: FormFields = {
+  name: '',
+  email: '',
+  subject: '',
+  message: '',
+  botcheck: false,
+};
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const REQUEST_TIMEOUT_MS = 15000;
+
+function validateForm(data: FormFields): FormErrors {
+  const errors: FormErrors = {};
+  const name = data.name.trim();
+  const email = data.email.trim();
+  const subject = data.subject.trim();
+  const message = data.message.trim();
+
+  if (!name) {
+    errors.name = 'Please enter your name.';
+  } else if (name.length < 2) {
+    errors.name = 'Name must be at least 2 characters.';
+  } else if (name.length > 100) {
+    errors.name = 'Name must be 100 characters or fewer.';
+  }
+
+  if (!email) {
+    errors.email = 'Please enter your email address.';
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = 'Please enter a valid email address (e.g. name@example.com).';
+  }
+
+  if (subject.length > 150) {
+    errors.subject = 'Subject must be 150 characters or fewer.';
+  }
+
+  if (!message) {
+    errors.message = 'Please enter a message.';
+  } else if (message.length < 10) {
+    errors.message = 'Please write at least 10 characters so I have enough context.';
+  } else if (message.length > 5000) {
+    errors.message = 'Message must be 5,000 characters or fewer.';
+  }
+
+  return errors;
+}
+
 export const Contact: React.FC = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [formData, setFormData] = useState<FormFields>(INITIAL_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [submittedName, setSubmittedName] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const isSubmittingRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const updateField = (field: 'name' | 'email' | 'subject' | 'message', value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  const handleResetStatus = () => {
+    setStatus('idle');
+    setErrorMessage('');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    
+
+    // Synchronous guard against rapid duplicate submissions (double-click / Enter)
+    if (isSubmittingRef.current || status === 'sending') return;
+
+    // Validate required fields and email format
+    const validationErrors = validateForm(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      return;
+    }
+
+    setFieldErrors({});
+
+    // Honeypot check: silently ignore automated bot submissions
+    if (formData.botcheck) {
+      return;
+    }
+
+    // Read public Web3Forms access key from environment variable (never hardcoded)
+    const accessKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '').trim();
+    if (!UUID_REGEX.test(accessKey)) {
+      setStatus('error');
+      setErrorMessage(
+        !accessKey
+          ? 'The contact form is not configured yet (missing VITE_WEB3FORMS_ACCESS_KEY). Please use the email button below to reach me directly.'
+          : 'The contact form access key format is invalid. Please double-check VITE_WEB3FORMS_ACCESS_KEY or use the email button below.'
+      );
+      return;
+    }
+
+    isSubmittingRef.current = true;
     setStatus('sending');
     setErrorMessage('');
 
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedSubject = formData.subject.trim();
+    const trimmedMessage = formData.message.trim();
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
-      // Using Web3Forms — free, no signup required for basic use
-      // To receive messages at your email, replace the access_key below
-      // with your own from https://web3forms.com (it's free!)
-      const response = await fetch('https://api.web3forms.com/submit', {
+      // Web3Forms officially recommends client-side submission for the free plan.
+      // Recipient email is bound to the access_key inside Web3Forms (no `to` field needed).
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          access_key: 'YOUR_WEB3FORMS_ACCESS_KEY', // Replace with your Web3Forms access key
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject || `Portfolio Contact from ${formData.name}`,
-          message: formData.message,
+          access_key: accessKey,
+          name: trimmedName,
+          email: trimmedEmail,
+          replyto: trimmedEmail,
+          subject: trimmedSubject || `Portfolio Contact from ${trimmedName}`,
+          message: trimmedMessage,
           from_name: 'Ameena Sherin Portfolio',
-          to: PERSONAL_INFO.links.emailRaw,
+          botcheck: '',
         }),
       });
 
-      const result = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const result = contentType.includes('application/json')
+        ? await response.json()
+        : null;
 
-      if (result.success) {
+      if (response.ok && result?.success) {
+        setSubmittedName(trimmedName);
+        setFormData(INITIAL_FORM);
+        setFieldErrors({});
         setStatus('success');
-        setTimeout(() => {
-          setStatus('idle');
-          setFormData({ name: '', email: '', subject: '', message: '' });
-        }, 5000);
       } else {
-        throw new Error(result.message || 'Something went wrong');
+        const apiMessage =
+          typeof result?.message === 'string' && result.message.trim()
+            ? result.message.trim()
+            : `Unable to send your message right now (HTTP ${response.status}). Please try again or email me directly.`;
+        throw new Error(apiMessage);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus('error');
-      setErrorMessage(
-        err?.message || 'Failed to send message. Please try email directly.'
-      );
-      setTimeout(() => setStatus('idle'), 6000);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setErrorMessage(
+          'The request timed out. Please check your internet connection and try again, or send via your email app.'
+        );
+      } else if (err instanceof Error && err.message) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage(
+          'Failed to send message due to a network error. Please try again or email me directly.'
+        );
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+      isSubmittingRef.current = false;
     }
   };
 
   // Fallback: open mailto if form fails
   const handleMailtoFallback = () => {
-    const subject = encodeURIComponent(formData.subject || 'Portfolio Inquiry');
+    const subject = encodeURIComponent(formData.subject.trim() || 'Portfolio Inquiry');
     const body = encodeURIComponent(
-      `Hi Ameena,\n\n${formData.message}\n\nFrom: ${formData.name}\nEmail: ${formData.email}`
+      `Hi Ameena,\n\n${formData.message.trim()}\n\nFrom: ${formData.name.trim()}\nEmail: ${formData.email.trim()}`
     );
     window.open(
       `mailto:${PERSONAL_INFO.links.emailRaw}?subject=${subject}&body=${body}`,
@@ -71,7 +213,10 @@ export const Contact: React.FC = () => {
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.links.emailRaw);
     setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2200);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2200);
   };
 
   return (
@@ -212,18 +357,36 @@ export const Contact: React.FC = () => {
               </p>
 
               {status === 'success' ? (
-                <div className="p-5 sm:p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-start gap-3 animate-slideUp">
-                  <CheckCircle2 className="w-6 h-6 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-sm sm:text-base">Message Sent Successfully!</div>
-                    <div className="text-xs sm:text-sm text-emerald-400/80 mt-1">
-                      Thank you for reaching out, {formData.name}! I'll get back to you within 24 hours.
+                <div className="flex flex-col gap-3 animate-slideUp">
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="p-5 sm:p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-start gap-3"
+                  >
+                    <CheckCircle2 className="w-6 h-6 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-bold text-sm sm:text-base">Message Sent Successfully!</div>
+                      <div className="text-xs sm:text-sm text-emerald-400/80 mt-1">
+                        Thank you for reaching out{submittedName ? `, ${submittedName}` : ''}! Your message has been delivered and I'll get back to you within 24 hours.
+                      </div>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleResetStatus}
+                    className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white font-mono font-semibold text-xs tracking-wider flex items-center justify-center gap-2 hover:bg-white/10 transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>SEND ANOTHER MESSAGE</span>
+                  </button>
                 </div>
               ) : status === 'error' ? (
                 <div className="flex flex-col gap-3 animate-slideUp">
-                  <div className="p-5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 flex items-start gap-3">
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="p-5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 flex items-start gap-3"
+                  >
                     <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-bold text-sm">Couldn't Send Message</div>
@@ -233,81 +396,164 @@ export const Contact: React.FC = () => {
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={handleMailtoFallback}
                     className="w-full py-3 rounded-xl bg-purple-600/20 border border-purple-500/30 text-lavender-200 font-mono font-semibold text-xs tracking-wider flex items-center justify-center gap-2 hover:bg-purple-600/30 transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     <span>SEND VIA EMAIL APP INSTEAD</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleResetStatus}
+                    className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white font-mono font-semibold text-xs tracking-wider flex items-center justify-center gap-2 hover:bg-white/10 transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>BACK TO FORM &amp; TRY AGAIN</span>
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:gap-4">
+                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4">
+                  {/* Honeypot field for Web3Forms spam protection (hidden from real users) */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={formData.botcheck}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, botcheck: e.target.checked }))}
+                    className="hidden"
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+
                   {/* Name & Email in a row on larger screens */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                      <label className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2">
+                      <label
+                        htmlFor="contact-name"
+                        className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2"
+                      >
                         Your Name *
                       </label>
                       <input
+                        id="contact-name"
+                        name="name"
                         type="text"
                         required
+                        autoComplete="name"
+                        maxLength={100}
                         placeholder="e.g. Sarah Jenkins"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border border-white/10 focus:border-lavender-400 focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors"
+                        onChange={(e) => updateField('name', e.target.value)}
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
+                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border ${
+                          fieldErrors.name ? 'border-red-400/70 focus:border-red-400' : 'border-white/10 focus:border-lavender-400'
+                        } focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors`}
                         disabled={status === 'sending'}
                       />
+                      {fieldErrors.name && (
+                        <p id="contact-name-error" className="mt-1.5 text-[11px] font-mono text-red-400">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2">
+                      <label
+                        htmlFor="contact-email"
+                        className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2"
+                      >
                         Your Email *
                       </label>
                       <input
+                        id="contact-email"
+                        name="email"
                         type="email"
                         required
+                        autoComplete="email"
                         placeholder="e.g. sarah@company.com"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border border-white/10 focus:border-lavender-400 focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors"
+                        onChange={(e) => updateField('email', e.target.value)}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border ${
+                          fieldErrors.email ? 'border-red-400/70 focus:border-red-400' : 'border-white/10 focus:border-lavender-400'
+                        } focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors`}
                         disabled={status === 'sending'}
                       />
+                      {fieldErrors.email && (
+                        <p id="contact-email-error" className="mt-1.5 text-[11px] font-mono text-red-400">
+                          {fieldErrors.email}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2">
+                    <label
+                      htmlFor="contact-subject"
+                      className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2"
+                    >
                       Subject
                     </label>
                     <input
+                      id="contact-subject"
+                      name="subject"
                       type="text"
+                      maxLength={150}
                       placeholder="e.g. UI/UX Collaboration, Project Inquiry..."
                       value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border border-white/10 focus:border-lavender-400 focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors"
+                      onChange={(e) => updateField('subject', e.target.value)}
+                      aria-invalid={Boolean(fieldErrors.subject)}
+                      aria-describedby={fieldErrors.subject ? 'contact-subject-error' : undefined}
+                      className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border ${
+                        fieldErrors.subject ? 'border-red-400/70 focus:border-red-400' : 'border-white/10 focus:border-lavender-400'
+                      } focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors`}
                       disabled={status === 'sending'}
                     />
+                    {fieldErrors.subject && (
+                      <p id="contact-subject-error" className="mt-1.5 text-[11px] font-mono text-red-400">
+                        {fieldErrors.subject}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2">
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-[10px] sm:text-xs font-mono text-slate-300 uppercase tracking-wider mb-1.5 sm:mb-2"
+                    >
                       Message / Project Scope *
                     </label>
                     <textarea
+                      id="contact-message"
+                      name="message"
                       required
                       rows={4}
+                      maxLength={5000}
                       placeholder="Tell me about your product, interface concept, or collaboration..."
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border border-white/10 focus:border-lavender-400 focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors resize-none"
+                      onChange={(e) => updateField('message', e.target.value)}
+                      aria-invalid={Boolean(fieldErrors.message)}
+                      aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                      className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-black/50 border ${
+                        fieldErrors.message ? 'border-red-400/70 focus:border-red-400' : 'border-white/10 focus:border-lavender-400'
+                      } focus:outline-none text-white text-sm font-sans placeholder-slate-500 transition-colors resize-none`}
                       disabled={status === 'sending'}
                     />
+                    {fieldErrors.message && (
+                      <p id="contact-message-error" className="mt-1.5 text-[11px] font-mono text-red-400">
+                        {fieldErrors.message}
+                      </p>
+                    )}
                   </div>
 
                   <button
                     type="submit"
                     disabled={status === 'sending'}
-                    className="w-full mt-1 sm:mt-2 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-600 via-lavender-600 to-accentPink-600 hover:from-purple-500 hover:to-accentPink-500 text-white font-mono font-semibold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2.5 shadow-xl shadow-purple-600/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:hover:scale-100"
+                    className="w-full mt-1 sm:mt-2 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-600 via-lavender-600 to-accentPink-600 hover:from-purple-500 hover:to-accentPink-500 text-white font-mono font-semibold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2.5 shadow-xl shadow-purple-600/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
                   >
                     {status === 'sending' ? (
                       <>
