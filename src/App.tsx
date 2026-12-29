@@ -14,6 +14,7 @@ import { ResumeModal } from './components/ResumeModal';
 import { ProjectModal } from './components/ProjectModal';
 import { CertificateModal } from './components/CertificateModal';
 import { ThemeStudioModal } from './components/ThemeStudioModal';
+import { ThemeAudioPlayer } from './components/ThemeAudioPlayer';
 import { ThemeProvider } from './context/ThemeContext';
 import { Project, Internship, CertificationItem } from './types';
 
@@ -105,6 +106,9 @@ export function App() {
         isOpen={isThemeStudioOpen}
         onClose={() => setIsThemeStudioOpen(false)}
       />
+
+      {/* Luxury Theme Music Player (starts muted by default, loops active theme track) */}
+      <ThemeAudioPlayer />
       </div>
     </ThemeProvider>
   );

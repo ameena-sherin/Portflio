@@ -189,10 +189,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume, onOpenThemeStudio 
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Fullscreen Menu Overlay */}
-        {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-0 left-0 w-full h-full bg-[#07070b]/98 backdrop-blur-2xl z-50 flex flex-col animate-fadeIn">
+      {/* Mobile Fullscreen Menu Overlay (outside header so backdrop-blur never clips fixed positioning) */}
+      {mobileMenuOpen && (
+        <div
+          className={`md:hidden fixed inset-0 w-full h-full ${
+            theme === 'christmas'
+              ? 'bg-[#06140d]/95'
+              : theme === 'romantic'
+                ? 'bg-[#180712]/95'
+                : 'bg-[#07070b]/95'
+          } backdrop-blur-2xl z-50 flex flex-col animate-fadeIn`}
+        >
             {/* Mobile menu close button */}
             <div className="flex items-center justify-between px-5 pt-4 pb-3">
               <div className="flex items-center gap-2">
@@ -297,7 +306,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume, onOpenThemeStudio 
             </div>
           </div>
         )}
-      </header>
 
       {/* Floating Vertical Social Navigation (Pinned Left - Exactly like Reference) */}
       <aside className="fixed left-5 sm:left-7 bottom-8 z-30 hidden md:flex flex-col items-center gap-5">

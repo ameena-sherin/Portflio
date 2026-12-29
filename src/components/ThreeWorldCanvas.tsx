@@ -549,8 +549,8 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         {/* Three.js Canvas Container */}
         <div ref={containerRef} className="w-full h-full" />
 
-        {/* Interactive Controls Overlay (Bottom Center of Hero) */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl shadow-xl">
+        {/* Interactive Controls Overlay (Bottom Center on Desktop, Bottom Left on Mobile) */}
+        <div className="absolute bottom-5 left-4 sm:bottom-6 sm:left-1/2 sm:-translate-x-1/2 z-20 pointer-events-auto flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl shadow-xl">
           {/* Status Chip */}
           <span className="text-[11px] font-mono text-lavender-300/80 px-2 py-0.5 border-r border-white/10 hidden sm:inline">
             {statusBadge}
