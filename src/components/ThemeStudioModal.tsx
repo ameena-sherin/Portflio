@@ -22,36 +22,39 @@ interface ThemeCardOption {
 const THEME_OPTIONS: ThemeCardOption[] = [
   {
     id: 'christmas',
-    name: 'Christmas',
+    name: 'Christmas Wonderland',
     emoji: '🎄',
-    tagline: 'Red • Green • White • Gold',
-    description: 'Falling snowflakes, warm Christmas lights, and festive golden glow.',
-    swatches: ['#dc2626', '#15803d', '#f8fafc', '#fbbf24'],
-    previewBg: 'linear-gradient(135deg, #0b1a12 0%, #1c1014 55%, #0a1f16 100%)',
-    previewAccent: 'linear-gradient(90deg, #ef4444, #fbbf24, #22c55e)',
-    previewBadge: 'Festive Snow & Lights',
+    tagline: 'Deep Green • Red • Snow White • Gold',
+    description:
+      'Realistic snowfall, decorated trees, glowing lights, ornaments, and Santa’s sleigh flying across the winter sky.',
+    swatches: ['#0a2e1a', '#c81e2b', '#f8fafc', '#e5c158'],
+    previewBg: 'linear-gradient(135deg, #06140d 0%, #1d1014 52%, #0b2618 100%)',
+    previewAccent: 'linear-gradient(90deg, #dc2626, #e5c158, #16a34a)',
+    previewBadge: 'Snowfall & Santa Sleigh',
   },
   {
     id: 'galaxy',
-    name: 'Galaxy',
+    name: 'Galaxy Universe',
     emoji: '🌌',
-    tagline: 'Deep Purple • Navy • Black',
-    description: 'Twinkling starfield, cosmic nebula gradients, and soft lavender glow.',
-    swatches: ['#7c3aed', '#1e1b4b', '#07070b', '#c4b5fd'],
-    previewBg: 'linear-gradient(135deg, #07070b 0%, #181036 55%, #090e24 100%)',
-    previewAccent: 'linear-gradient(90deg, #a78bfa, #8b5cf6, #f472b6)',
-    previewBadge: 'Default Cosmic Theme',
+    tagline: 'Midnight Navy • Purple • Silver • Black',
+    description:
+      'Deep-space nebula, twinkling starfield, shooting stars, rotating planets, and cosmic parallax depth.',
+    swatches: ['#04040a', '#1e1b4b', '#7c3aed', '#cbd5e1'],
+    previewBg: 'linear-gradient(135deg, #04040a 0%, #170d33 55%, #09122b 100%)',
+    previewAccent: 'linear-gradient(90deg, #a78bfa, #6366f1, #e2e8f0)',
+    previewBadge: 'Default • Nebula & Stars',
   },
   {
     id: 'cyberpunk',
-    name: 'Cyberpunk',
-    emoji: '⚡',
-    tagline: 'Black • Electric Blue • Purple • Neon Pink',
-    description: 'Animated neon lighting, subtle glitch motion, and futuristic HUD aura.',
-    swatches: ['#05050a', '#00f0ff', '#9333ea', '#ff007f'],
-    previewBg: 'linear-gradient(135deg, #05050a 0%, #140826 55%, #041c2c 100%)',
-    previewAccent: 'linear-gradient(90deg, #00f0ff, #a855f7, #ff007f)',
-    previewBadge: 'Neon & Glitch Mode',
+    name: 'Cyberpunk Hacker World',
+    emoji: '💻',
+    tagline: 'Deep Black • Emerald Green • Silver',
+    description:
+      'Matrix binary rain (0s & 1s), futuristic grid, terminal patterns, scanlines, and a floating hacker mask.',
+    swatches: ['#030504', '#062814', '#10b981', '#cbd5e1'],
+    previewBg: 'linear-gradient(135deg, #020403 0%, #051d10 55%, #07120c 100%)',
+    previewAccent: 'linear-gradient(90deg, #00ff88, #10b981, #cbd5e1)',
+    previewBadge: 'Binary Rain & Mask',
   },
 ];
 
@@ -78,11 +81,11 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
     >
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0d0d1c]/95 border border-white/15 p-5 sm:p-8 shadow-2xl z-10">
+      <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0b0d16]/95 border border-white/15 p-5 sm:p-8 shadow-2xl z-10">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shrink-0">
               <Palette className="w-5 h-5" />
             </div>
             <div>
@@ -91,7 +94,7 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
                 <span>Theme Studio</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-display font-bold text-white">
-                Choose Portfolio Atmosphere
+                Select Portfolio Universe
               </h2>
             </div>
           </div>
@@ -107,7 +110,7 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
         </div>
 
         {/* 3 Theme Preview Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {THEME_OPTIONS.map((option) => {
             const isSelected = theme === option.id;
             return (
@@ -118,45 +121,42 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
                 aria-pressed={isSelected}
                 className={`group relative text-left rounded-2xl p-4 border transition-all duration-300 flex flex-col justify-between ${
                   isSelected
-                    ? 'bg-white/10 border-white/50 shadow-xl scale-[1.01]'
-                    : 'bg-black/40 border-white/10 hover:border-white/30 hover:bg-white/[0.06]'
+                    ? 'bg-white/10 border-white/55 shadow-xl scale-[1.01]'
+                    : 'bg-black/45 border-white/10 hover:border-white/30 hover:bg-white/[0.06]'
                 }`}
               >
                 <div>
                   {/* Mini Live Preview Banner */}
                   <div
-                    className="relative h-24 w-full rounded-xl overflow-hidden border border-white/15 mb-3.5 p-3 flex flex-col justify-between"
+                    className="relative h-28 w-full rounded-xl overflow-hidden border border-white/15 mb-3.5 p-3 flex flex-col justify-between"
                     style={{ background: option.previewBg }}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-lg leading-none" aria-hidden="true">
+                      <span className="text-xl leading-none" aria-hidden="true">
                         {option.emoji}
                       </span>
                       {isSelected && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-mono font-bold shadow">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-black text-[10px] font-mono font-bold shadow">
                           <Check className="w-3 h-3" />
-                          Active
+                          Selected
                         </span>
                       )}
                     </div>
 
                     <div>
                       <div
-                        className="h-2 w-3/4 rounded-full mb-1.5"
+                        className="h-2 w-4/5 rounded-full mb-1.5"
                         style={{ background: option.previewAccent }}
                       />
-                      <div className="text-[10px] font-mono text-white/80">
+                      <div className="text-[10px] font-mono text-white/85">
                         {option.previewBadge}
                       </div>
                     </div>
                   </div>
 
-                  {/* Theme Title & Tagline */}
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <h3 className="text-base font-display font-bold text-white">
-                      {option.name} {option.emoji}
-                    </h3>
-                  </div>
+                  <h3 className="text-base font-display font-bold text-white mb-1">
+                    {option.name} {option.emoji}
+                  </h3>
 
                   <div className="text-[10px] font-mono text-slate-400 mb-2">
                     {option.tagline}
@@ -194,8 +194,8 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
             <RotateCcw className="w-3.5 h-3.5" />
             <span>
               {isDefaultTheme
-                ? `Default Theme Active (${DEFAULT_THEME.toUpperCase()})`
-                : 'Reset to Default Theme (Galaxy)'}
+                ? `Default Theme Active (Galaxy Universe)`
+                : `Reset to Default (${DEFAULT_THEME === 'galaxy' ? 'Galaxy Universe' : DEFAULT_THEME})`}
             </span>
           </button>
 

@@ -208,48 +208,48 @@ textarea:focus-visible {
    3. Cyberpunk: Dark black, electric blue, purple & neon pink
    ========================================================= */
 
-/* --- CHRISTMAS THEME 🎄 --- */
+/* --- CHRISTMAS WONDERLAND 🎄 --- */
 html[data-theme="christmas"] body,
 html[data-theme="christmas"] .theme-shell {
-  background-color: #07140d !important;
+  background-color: #06140d !important;
   color: #f8fafc;
 }
 
 html[data-theme="christmas"] ::-webkit-scrollbar-track {
-  background: #07140d;
+  background: #06140d;
 }
 html[data-theme="christmas"] ::-webkit-scrollbar-thumb {
   background: #15803d;
 }
 html[data-theme="christmas"] ::-webkit-scrollbar-thumb:hover {
-  background: #dc2626;
+  background: #c81e2b;
 }
 
 html[data-theme="christmas"] .glass-panel {
-  background: rgba(10, 28, 18, 0.74);
-  border-color: rgba(251, 191, 36, 0.2);
+  background: rgba(8, 24, 15, 0.78);
+  border-color: rgba(229, 193, 88, 0.24);
 }
 
 html[data-theme="christmas"] .gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #fef08a 45%, #f87171 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #fef08a 48%, #f87171 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="christmas"] .gradient-text-accent {
-  background: linear-gradient(135deg, #fef08a 0%, #ef4444 50%, #22c55e 100%);
+  background: linear-gradient(135deg, #fde047 0%, #ef4444 50%, #22c55e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="christmas"] .text-stroke-purple {
-  -webkit-text-stroke: 1.5px rgba(251, 191, 36, 0.5);
-  text-shadow: 0 0 24px rgba(220, 38, 38, 0.35);
+  -webkit-text-stroke: 1.5px rgba(229, 193, 88, 0.55);
+  text-shadow: 0 0 24px rgba(200, 30, 43, 0.35);
 }
 
 html[data-theme="christmas"] .bg-gradient-to-r.from-purple-600,
 html[data-theme="christmas"] .bg-gradient-to-r.from-lavender-600 {
-  background-image: linear-gradient(to right, #dc2626, #15803d, #d97706) !important;
+  background-image: linear-gradient(to right, #b91c1c, #15803d, #ca8a04) !important;
 }
 
 html[data-theme="christmas"] .text-lavender-400,
@@ -259,89 +259,137 @@ html[data-theme="christmas"] .text-lavender-300 {
 
 html[data-theme="christmas"] .border-lavender-500\/30,
 html[data-theme="christmas"] .border-purple-500\/30 {
-  border-color: rgba(251, 191, 36, 0.32) !important;
+  border-color: rgba(229, 193, 88, 0.35) !important;
 }
 
-/* --- CYBERPUNK THEME ⚡ --- */
+/* --- CYBERPUNK HACKER WORLD 💻 --- */
 html[data-theme="cyberpunk"] body,
 html[data-theme="cyberpunk"] .theme-shell {
-  background-color: #05050a !important;
-  color: #f8fafc;
+  background-color: #030504 !important;
+  color: #ecfdf5;
 }
 
 html[data-theme="cyberpunk"] ::-webkit-scrollbar-track {
-  background: #05050a;
+  background: #030504;
 }
 html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb {
-  background: #0284c7;
+  background: #065f46;
 }
 html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb:hover {
-  background: #ff007f;
+  background: #10b981;
 }
 
 html[data-theme="cyberpunk"] .glass-panel {
-  background: rgba(8, 8, 18, 0.78);
-  border-color: rgba(0, 240, 255, 0.25);
+  background: rgba(4, 14, 9, 0.8);
+  border-color: rgba(16, 185, 129, 0.28);
 }
 
 html[data-theme="cyberpunk"] .gradient-text {
-  background: linear-gradient(135deg, #00f0ff 0%, #c084fc 50%, #ff007f 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #6ee7b7 45%, #10b981 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="cyberpunk"] .gradient-text-accent {
-  background: linear-gradient(135deg, #00f0ff 0%, #a855f7 50%, #ff007f 100%);
+  background: linear-gradient(135deg, #00ff88 0%, #10b981 55%, #cbd5e1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="cyberpunk"] .text-stroke-purple {
-  -webkit-text-stroke: 1.5px rgba(0, 240, 255, 0.6);
-  text-shadow: 0 0 25px rgba(255, 0, 127, 0.45);
+  -webkit-text-stroke: 1.5px rgba(16, 185, 129, 0.65);
+  text-shadow: 0 0 26px rgba(0, 255, 136, 0.4);
 }
 
 html[data-theme="cyberpunk"] .bg-gradient-to-r.from-purple-600,
 html[data-theme="cyberpunk"] .bg-gradient-to-r.from-lavender-600 {
-  background-image: linear-gradient(to right, #06b6d4, #9333ea, #ec4899) !important;
+  background-image: linear-gradient(to right, #047857, #10b981, #475569) !important;
 }
 
 html[data-theme="cyberpunk"] .text-lavender-400,
 html[data-theme="cyberpunk"] .text-lavender-300 {
-  color: #38bdf8 !important;
+  color: #34d399 !important;
 }
 
 html[data-theme="cyberpunk"] .border-lavender-500\/30,
 html[data-theme="cyberpunk"] .border-purple-500\/30 {
-  border-color: rgba(0, 240, 255, 0.35) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+.cyber-grid {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
 }
 
 .cyber-scanlines {
   background: repeating-linear-gradient(
     to bottom,
-    rgba(0, 240, 255, 0.04) 0px,
-    rgba(0, 240, 255, 0.04) 1px,
+    rgba(0, 255, 136, 0.04) 0px,
+    rgba(0, 255, 136, 0.04) 1px,
     transparent 1px,
     transparent 4px
   );
 }
 
+@keyframes cyberScanBeam {
+  0% {
+    transform: translateY(-10vh);
+  }
+  100% {
+    transform: translateY(110vh);
+  }
+}
+
+.cyber-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.45), transparent);
+  box-shadow: 0 0 18px 2px rgba(0, 255, 136, 0.28);
+  animation: cyberScanBeam 7s linear infinite;
+}
+
+@keyframes cyberMaskFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+    filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.35));
+  }
+  48% {
+    transform: translateY(-12px) rotate(1.5deg);
+    filter: drop-shadow(0 0 24px rgba(0, 255, 136, 0.5));
+  }
+  50% {
+    transform: translate(-2px, -11px) rotate(1.5deg);
+    filter: drop-shadow(-3px 0 12px rgba(0, 255, 136, 0.65));
+  }
+  52% {
+    transform: translateY(-12px) rotate(1.5deg);
+  }
+}
+
+.cyber-mask-float {
+  animation: cyberMaskFloat 9s ease-in-out infinite;
+}
+
 @keyframes cyberGlitch {
-  0%, 92%, 100% {
+  0%, 93%, 100% {
     transform: translate(0, 0);
-    text-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    text-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
   }
-  94% {
+  95% {
     transform: translate(-1.5px, 0.5px);
-    text-shadow: -2px 0 #00f0ff, 2px 0 #ff007f;
+    text-shadow: -2px 0 #00ff88, 2px 0 #cbd5e1;
   }
-  96% {
+  97% {
     transform: translate(1.5px, -0.5px);
-    text-shadow: 2px 0 #00f0ff, -2px 0 #ff007f;
+    text-shadow: 2px 0 #00ff88, -2px 0 #cbd5e1;
   }
 }
 
 html[data-theme="cyberpunk"] h1,
 html[data-theme="cyberpunk"] h2 {
-  animation: cyberGlitch 6s infinite;
+  animation: cyberGlitch 6.5s infinite;
 }
