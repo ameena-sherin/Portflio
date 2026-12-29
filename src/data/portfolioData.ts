@@ -42,9 +42,10 @@ export const INTERNSHIPS: Internship[] = [
       "Two-week internship program in Python Programming. Focused on algorithmic problem solving, procedural programming logic, data structures, and foundational data wrangling.",
     skills: ["Python", "Algorithms", "Data Handling", "Problem Solving", "Scripting"],
     certificateKey: "freston-python-cert",
+    certificateImage: "./certificates/freston-python.jpg",
     certificateDetails: {
       title: "Certificate of Internship Completion — Python Programming",
-      issuer: "Freston Analytics, Govt. Cyberpark, Kozhikode",
+      issuer: "Freston Analytics Pvt. Ltd. • ProSEED, Govt. Cyberpark, Kozhikode",
       period: "1 June 2024 – 14 June 2024",
       description: "Successfully completed two weeks of comprehensive hands-on training in Python programming paradigms, algorithmic problem-solving, and applied software concepts.",
       skillsLearned: ["Core Python Syntax & Logic", "Data Structures & Control Flows", "File I/O & Error Handling", "Algorithmic Efficiency"]
@@ -62,9 +63,10 @@ export const INTERNSHIPS: Internship[] = [
       "7-day internship program focused on Cyber Security and Ethical Hacking. Explored penetration testing concepts, vulnerability scanning, network defense, and user data privacy.",
     skills: ["Cyber Security", "Ethical Hacking", "Vulnerability Scanning", "Network Defense", "Data Privacy"],
     certificateKey: "metaloop-security-cert",
+    certificateImage: "./certificates/metaloop-security.jpg",
     certificateDetails: {
       title: "Certificate of Internship Completion — Cyber Security & Ethical Hacking",
-      issuer: "Metaloop Global IT Services",
+      issuer: "Metaloop Global IT Services, Kochi",
       period: "11 June 2025 – 17 June 2025",
       description: "Completed intensive practical modules on cyber threat landscapes, network security fundamentals, ethical vulnerability assessment, and defense architectures.",
       skillsLearned: ["Vulnerability Assessment", "Network Defense & Firewalls", "Ethical Security Standards", "User Authentication Safety"]
@@ -290,6 +292,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: "Internship & Programming",
     description: "Two-week intensive internship in core Python programming, problem decomposition, data structures, and analytical problem-solving at Govt. Cyberpark, Kozhikode.",
     badgeColor: "from-purple-500/20 to-indigo-500/20 border-purple-500/30 text-purple-300",
+    image: "./certificates/freston-python.jpg",
     skills: ["Python", "Data Structures", "Algorithms", "Govt. Cyberpark"]
   },
   {
@@ -308,6 +311,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: "Security & Systems",
     description: "Practical program focusing on ethical security principles, vulnerability assessment methodologies, network safety, and defense best practices.",
     badgeColor: "from-blue-500/20 to-cyan-500/20 border-blue-500/30 text-blue-300",
+    image: "./certificates/metaloop-security.jpg",
     skills: ["Ethical Hacking", "Vulnerability Assessment", "Network Defense", "Data Safety"]
   },
   {
@@ -394,10 +398,11 @@ export const CERTIFICATIONS: CertificationItem[] = [
   {
     id: "cert-13",
     title: "BuildX Data Analytics Bootcamp",
-    issuer: "IEEE CS SBC CE Kidangoor",
+    issuer: "IEEE CS SBC CE Kidangoor • IEEE CS Kerala Chapter",
     category: "Data & BI",
-    description: "Comprehensive hands-on analytics bootcamp covering data modeling, Power BI dashboard design, DAX measures, and data storytelling.",
+    description: "One-month intensive hands-on learning program completed in June 2026 covering data modeling, Power BI dashboard design, DAX measures, and data storytelling.",
     badgeColor: "from-cyan-500/20 to-blue-500/20 border-cyan-500/30 text-cyan-300",
+    image: "./certificates/buildx-analytics.jpg",
     skills: ["Power BI", "DAX", "Data Modeling", "Business Intelligence", "IEEE CS"]
   }
 ];

@@ -25,6 +25,7 @@ export interface Internship {
   description: string;
   skills: string[];
   certificateKey: string;
+  certificateImage?: string;
   certificateDetails: {
     title: string;
     issuer: string;
@@ -50,6 +51,7 @@ export interface CertificationItem {
   category: string;
   description: string;
   badgeColor: string;
+  image?: string;
   skills: string[];
 }
 

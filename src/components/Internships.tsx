@@ -105,8 +105,34 @@ export const Internships: React.FC<InternshipsProps> = ({ onSelectInternship }) 
                       ))}
                     </div>
 
+                    {/* Certificate Thumbnail Preview */}
+                    {internship.certificateImage && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectInternship(internship)}
+                        className="group/cert relative block w-full mb-5 rounded-2xl overflow-hidden border border-lavender-500/25 hover:border-lavender-400/60 bg-black/60 transition-all duration-300 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                        aria-label={`Preview certificate for ${internship.company} ${internship.title}`}
+                      >
+                        <div className="relative flex items-center justify-center w-full max-h-56 overflow-hidden bg-black/70">
+                          <img
+                            src={internship.certificateImage}
+                            alt={`${internship.company} — ${internship.title} Certificate`}
+                            loading="lazy"
+                            className="w-full h-auto max-h-56 object-contain transition-transform duration-500 group-hover/cert:scale-[1.03]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover/cert:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-600/90 text-white text-[11px] font-mono font-semibold shadow-lg">
+                              <ExternalLink className="w-3 h-3" />
+                              Click to enlarge certificate
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    )}
+
                     {/* VIEW CERTIFICATE Button */}
                     <button
+                      type="button"
                       onClick={() => onSelectInternship(internship)}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono font-semibold text-xs tracking-wide shadow-lg shadow-purple-600/25 transition-all hover:scale-105 active:scale-95"
                     >
