@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-export type PortfolioTheme = 'galaxy' | 'christmas' | 'cyberpunk';
+export type PortfolioTheme = 'galaxy' | 'christmas' | 'romantic';
 
 export const DEFAULT_THEME: PortfolioTheme = 'galaxy';
 const STORAGE_KEY = 'ameena-portfolio-theme';
@@ -15,7 +15,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 function isValidTheme(value: string | null): value is PortfolioTheme {
-  return value === 'galaxy' || value === 'christmas' || value === 'cyberpunk';
+  return value === 'galaxy' || value === 'christmas' || value === 'romantic';
 }
 
 function getInitialTheme(): PortfolioTheme {

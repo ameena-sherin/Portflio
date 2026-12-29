@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Check, RotateCcw, Palette, Sparkles } from 'lucide-react';
-import { DEFAULT_THEME, PortfolioTheme, useTheme } from '../context/ThemeContext';
+import { PortfolioTheme, useTheme } from '../context/ThemeContext';
 
 interface ThemeStudioModalProps {
   isOpen: boolean;
@@ -26,7 +26,7 @@ const THEME_OPTIONS: ThemeCardOption[] = [
     emoji: '🎄',
     tagline: 'Deep Green • Red • Snow White • Gold',
     description:
-      'Realistic snowfall, decorated trees, glowing lights, ornaments, and Santa’s sleigh flying across the winter sky.',
+      'Continuous snowfall, snow-covered glowing trees, festive lights, and Santa’s sleigh flying across the winter sky.',
     swatches: ['#0a2e1a', '#c81e2b', '#f8fafc', '#e5c158'],
     previewBg: 'linear-gradient(135deg, #06140d 0%, #1d1014 52%, #0b2618 100%)',
     previewAccent: 'linear-gradient(90deg, #dc2626, #e5c158, #16a34a)',
@@ -45,16 +45,16 @@ const THEME_OPTIONS: ThemeCardOption[] = [
     previewBadge: 'Default • Nebula & Stars',
   },
   {
-    id: 'cyberpunk',
-    name: 'Cyberpunk Hacker World',
-    emoji: '💻',
-    tagline: 'Deep Black • Emerald Green • Silver',
+    id: 'romantic',
+    name: 'Romantic Dreamland',
+    emoji: '💗',
+    tagline: 'Blush Pink • Rose • Romantic Red • Gold',
     description:
-      'Matrix binary rain (0s & 1s), futuristic grid, terminal patterns, scanlines, and a floating hacker mask.',
-    swatches: ['#030504', '#062814', '#10b981', '#cbd5e1'],
-    previewBg: 'linear-gradient(135deg, #020403 0%, #051d10 55%, #07120c 100%)',
-    previewAccent: 'linear-gradient(90deg, #00ff88, #10b981, #cbd5e1)',
-    previewBadge: 'Binary Rain & Mask',
+      'Dreamy falling hearts, floating heart balloons, drifting rose petals, soft sparkles, and champagne-gold glow.',
+    swatches: ['#fbcfe8', '#fb7185', '#be123c', '#f3d58d'],
+    previewBg: 'linear-gradient(135deg, #240b19 0%, #3d1229 52%, #1f0a17 100%)',
+    previewAccent: 'linear-gradient(90deg, #f472b6, #e11d48, #f3d58d)',
+    previewBadge: 'Falling Hearts & Balloons',
   },
 ];
 
@@ -194,8 +194,8 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = ({ isOpen, onCl
             <RotateCcw className="w-3.5 h-3.5" />
             <span>
               {isDefaultTheme
-                ? `Default Theme Active (Galaxy Universe)`
-                : `Reset to Default (${DEFAULT_THEME === 'galaxy' ? 'Galaxy Universe' : DEFAULT_THEME})`}
+                ? 'Default Theme Active (Galaxy Universe)'
+                : 'Reset to Default (Galaxy Universe)'}
             </span>
           </button>
 

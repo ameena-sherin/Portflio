@@ -203,9 +203,9 @@ textarea:focus-visible {
 
 /* =========================================================
    PORTFOLIO THEME STUDIO OVERRIDES
-   1. Galaxy (Default): Deep purple, navy & black
-   2. Christmas: Red, green, white & gold
-   3. Cyberpunk: Dark black, electric blue, purple & neon pink
+   1. Galaxy Universe (Default): Deep purple, midnight navy & black
+   2. Christmas Wonderland: Deep green, red, snow white & gold
+   3. Romantic Dreamland: Blush pink, rose, deep red, white & champagne gold
    ========================================================= */
 
 /* --- CHRISTMAS WONDERLAND 🎄 --- */
@@ -253,143 +253,113 @@ html[data-theme="christmas"] .bg-gradient-to-r.from-lavender-600 {
 }
 
 html[data-theme="christmas"] .text-lavender-400,
-html[data-theme="christmas"] .text-lavender-300 {
-  color: #fde047 !important;
+html[data-theme="christmas"] .text-lavender-300,
+html[data-theme="christmas"] .text-lavender-200 {
+  color: #fde68a !important;
 }
 
 html[data-theme="christmas"] .border-lavender-500\/30,
-html[data-theme="christmas"] .border-purple-500\/30 {
+html[data-theme="christmas"] .border-purple-500\/30,
+html[data-theme="christmas"] .border-lavender-500\/20,
+html[data-theme="christmas"] .border-purple-500\/20 {
   border-color: rgba(229, 193, 88, 0.35) !important;
 }
 
-/* --- CYBERPUNK HACKER WORLD 💻 --- */
-html[data-theme="cyberpunk"] body,
-html[data-theme="cyberpunk"] .theme-shell {
-  background-color: #030504 !important;
-  color: #ecfdf5;
+html[data-theme="christmas"] .bg-lavender-400 {
+  background-color: #fde047 !important;
 }
 
-html[data-theme="cyberpunk"] ::-webkit-scrollbar-track {
-  background: #030504;
-}
-html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb {
-  background: #065f46;
-}
-html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb:hover {
-  background: #10b981;
+html[data-theme="christmas"] header.bg-black\/80 {
+  background-color: rgba(6, 20, 13, 0.85) !important;
+  border-bottom-color: rgba(229, 193, 88, 0.18) !important;
 }
 
-html[data-theme="cyberpunk"] .glass-panel {
-  background: rgba(4, 14, 9, 0.8);
-  border-color: rgba(16, 185, 129, 0.28);
+html[data-theme="christmas"] .from-lavender-200 {
+  --tw-gradient-from: #fef9c3 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(254 249 195 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #f87171, #4ade80 !important;
 }
 
-html[data-theme="cyberpunk"] .gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #6ee7b7 45%, #10b981 100%);
+/* --- ROMANTIC DREAMLAND 💗 --- */
+html[data-theme="romantic"] body,
+html[data-theme="romantic"] .theme-shell {
+  background-color: #180712 !important;
+  color: #fff1f2;
+}
+
+html[data-theme="romantic"] ::-webkit-scrollbar-track {
+  background: #180712;
+}
+html[data-theme="romantic"] ::-webkit-scrollbar-thumb {
+  background: #9d174d;
+}
+html[data-theme="romantic"] ::-webkit-scrollbar-thumb:hover {
+  background: #f472b6;
+}
+
+html[data-theme="romantic"] .glass-panel {
+  background: rgba(36, 12, 26, 0.78);
+  border-color: rgba(244, 114, 182, 0.28);
+  box-shadow: 0 12px 35px -12px rgba(244, 114, 182, 0.18);
+}
+
+html[data-theme="romantic"] .gradient-text {
+  background: linear-gradient(135deg, #fff1f2 0%, #fbcfe8 48%, #f3d58d 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-html[data-theme="cyberpunk"] .gradient-text-accent {
-  background: linear-gradient(135deg, #00ff88 0%, #10b981 55%, #cbd5e1 100%);
+html[data-theme="romantic"] .gradient-text-accent {
+  background: linear-gradient(135deg, #fbcfe8 0%, #fb7185 50%, #f3d58d 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-html[data-theme="cyberpunk"] .text-stroke-purple {
-  -webkit-text-stroke: 1.5px rgba(16, 185, 129, 0.65);
-  text-shadow: 0 0 26px rgba(0, 255, 136, 0.4);
+html[data-theme="romantic"] .text-stroke-purple {
+  -webkit-text-stroke: 1.5px rgba(249, 168, 212, 0.6);
+  text-shadow: 0 0 24px rgba(225, 29, 72, 0.35);
 }
 
-html[data-theme="cyberpunk"] .bg-gradient-to-r.from-purple-600,
-html[data-theme="cyberpunk"] .bg-gradient-to-r.from-lavender-600 {
-  background-image: linear-gradient(to right, #047857, #10b981, #475569) !important;
+html[data-theme="romantic"] .bg-gradient-to-r.from-purple-600,
+html[data-theme="romantic"] .bg-gradient-to-r.from-lavender-600 {
+  background-image: linear-gradient(to right, #be123c, #ec4899, #d4a359) !important;
 }
 
-html[data-theme="cyberpunk"] .text-lavender-400,
-html[data-theme="cyberpunk"] .text-lavender-300 {
-  color: #34d399 !important;
+html[data-theme="romantic"] .text-lavender-400,
+html[data-theme="romantic"] .text-lavender-300,
+html[data-theme="romantic"] .text-lavender-200 {
+  color: #fbcfe8 !important;
 }
 
-html[data-theme="cyberpunk"] .border-lavender-500\/30,
-html[data-theme="cyberpunk"] .border-purple-500\/30 {
-  border-color: rgba(16, 185, 129, 0.35) !important;
+html[data-theme="romantic"] .border-lavender-500\/30,
+html[data-theme="romantic"] .border-purple-500\/30,
+html[data-theme="romantic"] .border-lavender-500\/20,
+html[data-theme="romantic"] .border-purple-500\/20 {
+  border-color: rgba(249, 168, 212, 0.38) !important;
 }
 
-.cyber-grid {
-  background-size: 44px 44px;
-  background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+html[data-theme="romantic"] .bg-lavender-400 {
+  background-color: #f9a8d4 !important;
 }
 
-.cyber-scanlines {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 255, 136, 0.04) 0px,
-    rgba(0, 255, 136, 0.04) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+html[data-theme="romantic"] header.bg-black\/80 {
+  background-color: rgba(28, 8, 20, 0.85) !important;
+  border-bottom-color: rgba(244, 114, 182, 0.22) !important;
 }
 
-@keyframes cyberScanBeam {
-  0% {
-    transform: translateY(-10vh);
-  }
-  100% {
-    transform: translateY(110vh);
-  }
+html[data-theme="romantic"] .from-lavender-200 {
+  --tw-gradient-from: #fff1f2 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(255 241 242 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #f9a8d4, #f3d58d !important;
 }
 
-.cyber-scan-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.45), transparent);
-  box-shadow: 0 0 18px 2px rgba(0, 255, 136, 0.28);
-  animation: cyberScanBeam 7s linear infinite;
+html[data-theme="romantic"] .bg-purple-500\/10,
+html[data-theme="romantic"] .bg-purple-500\/20 {
+  background-color: rgba(244, 114, 182, 0.14) !important;
 }
 
-@keyframes cyberMaskFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(-1.5deg);
-    filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.35));
-  }
-  48% {
-    transform: translateY(-12px) rotate(1.5deg);
-    filter: drop-shadow(0 0 24px rgba(0, 255, 136, 0.5));
-  }
-  50% {
-    transform: translate(-2px, -11px) rotate(1.5deg);
-    filter: drop-shadow(-3px 0 12px rgba(0, 255, 136, 0.65));
-  }
-  52% {
-    transform: translateY(-12px) rotate(1.5deg);
-  }
-}
-
-.cyber-mask-float {
-  animation: cyberMaskFloat 9s ease-in-out infinite;
-}
-
-@keyframes cyberGlitch {
-  0%, 93%, 100% {
-    transform: translate(0, 0);
-    text-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
-  }
-  95% {
-    transform: translate(-1.5px, 0.5px);
-    text-shadow: -2px 0 #00ff88, 2px 0 #cbd5e1;
-  }
-  97% {
-    transform: translate(1.5px, -0.5px);
-    text-shadow: 2px 0 #00ff88, -2px 0 #cbd5e1;
-  }
-}
-
-html[data-theme="cyberpunk"] h1,
-html[data-theme="cyberpunk"] h2 {
-  animation: cyberGlitch 6.5s infinite;
+html[data-theme="romantic"] .bg-black\/40,
+html[data-theme="romantic"] .bg-black\/45,
+html[data-theme="romantic"] .bg-black\/50 {
+  background-color: rgba(34, 10, 24, 0.58) !important;
 }

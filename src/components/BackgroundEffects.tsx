@@ -3,9 +3,10 @@ import { useTheme } from '../context/ThemeContext';
 
 /* ============================================================================
    1. CHRISTMAS WONDERLAND 🎄
-   - Realistic multi-depth snowfall (icy-blue, snow-white, champagne gold)
-   - Animated Santa Claus in Sleigh pulled by Reindeer + magical stardust trail
-   - Decorated Christmas trees, glowing lights, ornaments & gift boxes
+   - Continuous snowfall at varied speeds and sizes
+   - Snow-covered & glowing Christmas trees, festive lights, ornaments, gifts
+   - Santa Claus in sleigh pulled by reindeer travelling smoothly RIGHT -> LEFT
+   - Magical sparkling trail behind Santa's sleigh
    ============================================================================ */
 const ChristmasEnvironment: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -29,7 +30,7 @@ const ChristmasEnvironment: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    const flakeCount = isMobile ? 55 : 135;
+    const flakeCount = isMobile ? 60 : 145;
     const flakes = Array.from({ length: flakeCount }, () => {
       const depth = Math.random();
       return {
@@ -37,7 +38,7 @@ const ChristmasEnvironment: React.FC = () => {
         y: Math.random() * height,
         r: 1.0 + depth * 2.8,
         speedY: 0.4 + depth * 1.15,
-        wind: (Math.random() - 0.35) * 0.4,
+        wind: (Math.random() - 0.5) * 0.35,
         phase: Math.random() * Math.PI * 2,
         alpha: 0.28 + depth * 0.55,
         tint:
@@ -49,18 +50,20 @@ const ChristmasEnvironment: React.FC = () => {
       };
     });
 
-    // Santa & Reindeer Sleigh state
-    let santaX = -260;
+    // Santa & Reindeer Sleigh state (travelling RIGHT -> LEFT)
+    let santaX = width + 220;
     const trail: Array<{ x: number; y: number; r: number; alpha: number; vx: number; vy: number }> = [];
 
-    const drawReindeer = (rx: number, ry: number, phase: number, isLead: boolean) => {
+    const drawReindeerLeft = (rx: number, ry: number, phase: number, isLead: boolean) => {
       ctx.save();
       ctx.translate(rx, ry);
       const bob = Math.sin(phase) * 2.2;
       ctx.translate(0, bob);
+      // Mirror horizontally so reindeer face left
+      ctx.scale(-1, 1);
 
-      ctx.fillStyle = 'rgba(229, 193, 88, 0.85)';
-      ctx.strokeStyle = 'rgba(254, 243, 199, 0.8)';
+      ctx.fillStyle = 'rgba(229, 193, 88, 0.88)';
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.85)';
       ctx.lineWidth = 1.2;
 
       // Body
@@ -86,7 +89,7 @@ const ChristmasEnvironment: React.FC = () => {
       ctx.lineTo(18, -16);
       ctx.stroke();
 
-      // Legs (gallop)
+      // Legs
       const legSwing = Math.sin(phase * 1.4) * 5;
       ctx.beginPath();
       ctx.moveTo(-8, 4);
@@ -95,7 +98,6 @@ const ChristmasEnvironment: React.FC = () => {
       ctx.lineTo(12 + legSwing * 0.6, 10);
       ctx.stroke();
 
-      // Glowing Rudolph nose on lead reindeer
       if (isLead) {
         ctx.beginPath();
         ctx.arc(20.5, -8.5, 2.3, 0, Math.PI * 2);
@@ -109,23 +111,24 @@ const ChristmasEnvironment: React.FC = () => {
       ctx.restore();
     };
 
-    const drawSantaSleigh = (sx: number, sy: number, t: number) => {
+    const drawSantaSleighLeft = (sx: number, sy: number, t: number) => {
       ctx.save();
 
-      // Reins connecting sleigh to reindeer
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+      // Reins connecting sleigh to reindeer (facing left)
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.48)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(sx + 18, sy - 4);
-      ctx.lineTo(sx + 92, sy - 10);
+      ctx.moveTo(sx - 18, sy - 4);
+      ctx.lineTo(sx - 92, sy - 10);
       ctx.stroke();
 
-      // Two Reindeer
-      drawReindeer(sx + 58, sy - 7, t * 0.008, false);
-      drawReindeer(sx + 92, sy - 10, t * 0.008 + 0.9, true);
+      // Two Reindeer ahead (to the left)
+      drawReindeerLeft(sx - 58, sy - 7, t * 0.008, false);
+      drawReindeerLeft(sx - 92, sy - 10, t * 0.008 + 0.9, true);
 
-      // Sleigh body
+      // Sleigh facing left
       ctx.translate(sx, sy);
+      ctx.scale(-1, 1);
       ctx.fillStyle = '#c81e2b';
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1.5;
@@ -148,7 +151,7 @@ const ChristmasEnvironment: React.FC = () => {
       ctx.fill();
       ctx.stroke();
 
-      // Santa silhouette & hat
+      // Santa & Hat
       ctx.fillStyle = '#ef4444';
       ctx.beginPath();
       ctx.arc(-4, -9, 6.5, 0, Math.PI * 2);
@@ -194,22 +197,21 @@ const ChristmasEnvironment: React.FC = () => {
         ctx.fill();
       }
 
-      // 2. Santa & Reindeer Sleigh + Magical Trail
+      // 2. Santa & Reindeer Sleigh (Right -> Left) + Magical Sparkling Trail
       if (!prefersReducedMotion) {
-        santaX += isMobile ? 0.95 : 1.35;
-        if (santaX > width + 240) {
-          santaX = -260;
+        santaX -= isMobile ? 0.95 : 1.35;
+        if (santaX < -240) {
+          santaX = width + 240;
         }
-        const santaBaseY = Math.min(height * 0.2, 170) + Math.sin(santaX * 0.008) * 18;
+        const santaBaseY = Math.min(height * 0.2, 168) + Math.sin(santaX * 0.008) * 18;
 
-        // Spawn magical champagne-gold trail particles behind sleigh
-        if (Math.random() < 0.75) {
+        if (Math.random() < 0.8) {
           trail.push({
-            x: santaX - 22,
+            x: santaX + 24,
             y: santaBaseY + (Math.random() - 0.5) * 10,
-            r: Math.random() * 2.2 + 0.8,
-            alpha: 0.85,
-            vx: -0.5 - Math.random() * 0.6,
+            r: Math.random() * 2.3 + 0.8,
+            alpha: 0.9,
+            vx: 0.5 + Math.random() * 0.65,
             vy: (Math.random() - 0.5) * 0.35,
           });
         }
@@ -230,8 +232,8 @@ const ChristmasEnvironment: React.FC = () => {
           ctx.fill();
         }
 
-        ctx.globalAlpha = 0.9;
-        drawSantaSleigh(santaX, santaBaseY, time);
+        ctx.globalAlpha = 0.92;
+        drawSantaSleighLeft(santaX, santaBaseY, time);
       }
 
       ctx.globalAlpha = 1;
@@ -251,6 +253,8 @@ const ChristmasEnvironment: React.FC = () => {
     '#22c55e', '#f8fafc', '#ef4444', '#fbbf24', '#22c55e', '#f8fafc',
   ];
 
+  const treePositions = [65, 145, 230, 390, 560, 880, 1050, 1210, 1300, 1375];
+
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
       {/* Winter Sky & Luxury Christmas Ambient Lighting */}
@@ -258,7 +262,7 @@ const ChristmasEnvironment: React.FC = () => {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 0%, rgba(186, 230, 253, 0.12) 0%, rgba(6, 20, 13, 0.92) 55%, #040d08 100%)',
+            'radial-gradient(ellipse at 50% 0%, rgba(186, 230, 253, 0.14) 0%, rgba(6, 20, 13, 0.92) 55%, #040d08 100%)',
         }}
       />
       <div className="absolute top-[-12%] left-[-8%] w-[52vw] h-[52vw] rounded-full bg-red-700/15 blur-[130px] animate-pulse-subtle" />
@@ -287,62 +291,43 @@ const ChristmasEnvironment: React.FC = () => {
       </div>
 
       {/* Subtle Golden Stars */}
-      <div className="hidden sm:block absolute top-20 left-[12%] text-amber-300/40 text-sm animate-pulse">✦</div>
-      <div className="hidden sm:block absolute top-32 right-[16%] text-amber-200/35 text-xs animate-pulse" style={{ animationDelay: '1s' }}>✦</div>
-      <div className="hidden md:block absolute top-48 left-[28%] text-sky-200/30 text-xs animate-pulse" style={{ animationDelay: '1.7s' }}>✦</div>
+      <div className="hidden sm:block absolute top-20 left-[12%] text-amber-300/45 text-sm animate-pulse">✦</div>
+      <div className="hidden sm:block absolute top-32 right-[16%] text-amber-200/40 text-xs animate-pulse" style={{ animationDelay: '1s' }}>✦</div>
+      <div className="hidden md:block absolute top-48 left-[28%] text-sky-200/35 text-xs animate-pulse" style={{ animationDelay: '1.7s' }}>✦</div>
 
-      {/* Snowy Horizon + Decorated Christmas Trees & Gift Boxes Silhouette (Bottom Edges) */}
+      {/* Snowy Horizon + Snow-Covered Glowing Christmas Trees & Gift Boxes */}
       <svg
         viewBox="0 0 1440 220"
         preserveAspectRatio="none"
-        className="absolute bottom-0 left-0 w-full h-32 sm:h-44 opacity-45"
+        className="absolute bottom-0 left-0 w-full h-32 sm:h-44 opacity-50"
       >
         <defs>
           <linearGradient id="snowHill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.24" />
+            <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#06140d" stopOpacity="0.95" />
           </linearGradient>
         </defs>
-        {/* Rolling Snow Hills */}
         <path
           d="M0,155 Q260,110 540,150 T1080,145 T1440,155 L1440,220 L0,220 Z"
           fill="url(#snowHill)"
         />
-        {/* Left Decorated Trees */}
-        {[70, 145, 220].map((tx, i) => {
-          const scale = i === 1 ? 1.15 : 0.85;
-          const baseY = 178;
+        {treePositions.map((tx, i) => {
+          const scale = i % 3 === 1 ? 1.1 : i % 2 === 0 ? 0.85 : 0.72;
+          const baseY = i >= 3 && i <= 6 ? 186 : 178;
           return (
-            <g key={`lt-${tx}`} transform={`translate(${tx}, ${baseY}) scale(${scale})`}>
+            <g key={`tree-${tx}`} transform={`translate(${tx}, ${baseY}) scale(${scale})`}>
               <polygon points="0,-78 -26,-32 26,-32" fill="#0f3d24" />
+              <polygon points="0,-78 -14,-54 14,-54" fill="#e2e8f0" fillOpacity="0.45" />
               <polygon points="0,-58 -32,-12 32,-12" fill="#0b2e1b" />
               <polygon points="0,-36 -38,10 38,10" fill="#082415" />
               <rect x="-5" y="10" width="10" height="14" fill="#451a03" />
               <circle cx="0" cy="-82" r="4" fill="#fde047" />
-              <circle cx="-10" cy="-42" r="2.8" fill="#ef4444" />
-              <circle cx="12" cy="-22" r="2.8" fill="#fbbf24" />
-              <circle cx="-14" cy="-2" r="2.8" fill="#f8fafc" />
+              <circle cx="-10" cy="-42" r="2.6" fill="#ef4444" />
+              <circle cx="12" cy="-22" r="2.6" fill="#fbbf24" />
+              <circle cx="-14" cy="-2" r="2.6" fill="#f8fafc" />
             </g>
           );
         })}
-        {/* Right Decorated Trees */}
-        {[1220, 1300, 1375].map((tx, i) => {
-          const scale = i === 1 ? 1.2 : 0.88;
-          const baseY = 178;
-          return (
-            <g key={`rt-${tx}`} transform={`translate(${tx}, ${baseY}) scale(${scale})`}>
-              <polygon points="0,-78 -26,-32 26,-32" fill="#0f3d24" />
-              <polygon points="0,-58 -32,-12 32,-12" fill="#0b2e1b" />
-              <polygon points="0,-36 -38,10 38,10" fill="#082415" />
-              <rect x="-5" y="10" width="10" height="14" fill="#451a03" />
-              <circle cx="0" cy="-82" r="4" fill="#fde047" />
-              <circle cx="11" cy="-40" r="2.8" fill="#ef4444" />
-              <circle cx="-12" cy="-18" r="2.8" fill="#fbbf24" />
-              <circle cx="15" cy="0" r="2.8" fill="#f8fafc" />
-            </g>
-          );
-        })}
-        {/* Gift Boxes (Left & Right) */}
         <g transform="translate(178, 174)">
           <rect x="0" y="0" width="22" height="18" rx="2" fill="#b91c1c" />
           <rect x="9" y="0" width="4" height="18" fill="#fde047" />
@@ -363,10 +348,9 @@ const ChristmasEnvironment: React.FC = () => {
 
 /* ============================================================================
    2. GALAXY UNIVERSE 🌌 (Default)
-   - Deep space navy/black/purple/cosmic blue gradients
-   - Large glowing spiral galaxy / nebula
-   - Dense multi-brightness twinkling starfield + moving cosmic dust
-   - Occasional shooting stars + rotating planets + subtle mouse/scroll parallax
+   - Deep midnight blue, black & purple galaxy
+   - Large glowing spiral nebula & slow-moving cosmic clouds
+   - Dense twinkling starfield + shooting stars + rotating planets
    ============================================================================ */
 const GalaxyEnvironment: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -391,7 +375,6 @@ const GalaxyEnvironment: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    // Mouse & scroll parallax
     const handleMouseMove = (e: MouseEvent) => {
       if (prefersReducedMotion || !parallaxRef.current) return;
       const dx = (e.clientX / window.innerWidth - 0.5) * 18;
@@ -400,8 +383,7 @@ const GalaxyEnvironment: React.FC = () => {
     };
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-    // Dense twinkling starfield (scaled cleanly for mobile)
-    const starCount = isMobile ? 360 : 950;
+    const starCount = isMobile ? 380 : 1000;
     const starPalette = ['#ffffff', '#e2e8f0', '#ddd6fe', '#c4b5fd', '#93c5fd'];
     const stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
@@ -415,7 +397,6 @@ const GalaxyEnvironment: React.FC = () => {
       color: starPalette[Math.floor(Math.random() * starPalette.length)],
     }));
 
-    // Shooting stars
     const shootingStars: Array<{
       x: number;
       y: number;
@@ -429,7 +410,6 @@ const GalaxyEnvironment: React.FC = () => {
     const render = (time: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Stars
       for (const s of stars) {
         if (!prefersReducedMotion) {
           s.x += s.driftX;
@@ -448,7 +428,6 @@ const GalaxyEnvironment: React.FC = () => {
         ctx.fill();
       }
 
-      // Occasional Shooting Stars
       if (!prefersReducedMotion) {
         if (time > nextShootTime) {
           shootingStars.push({
@@ -499,7 +478,6 @@ const GalaxyEnvironment: React.FC = () => {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-      {/* Deep Space Gradient */}
       <div
         className="absolute inset-0"
         style={{
@@ -508,9 +486,7 @@ const GalaxyEnvironment: React.FC = () => {
         }}
       />
 
-      {/* Parallax Nebula & Rotating Celestial Planets */}
       <div ref={parallaxRef} className="absolute inset-0 transition-transform duration-300 ease-out">
-        {/* Large Glowing Spiral Nebula */}
         <div
           className="absolute top-[8%] right-[6%] w-[52vw] max-w-[680px] aspect-square rounded-full opacity-35 blur-[80px] animate-spin-slow"
           style={{
@@ -520,7 +496,6 @@ const GalaxyEnvironment: React.FC = () => {
         />
         <div className="absolute bottom-[-10%] left-[-8%] w-[46vw] h-[46vw] rounded-full bg-indigo-700/18 blur-[130px] animate-pulse-subtle" />
 
-        {/* Subtle Ringed Planet (Upper Right) */}
         <div className="hidden sm:block absolute top-24 right-[10%] w-20 h-20 opacity-45">
           <div className="w-12 h-12 mx-auto mt-4 rounded-full bg-gradient-to-br from-slate-200 via-purple-400 to-indigo-950 shadow-lg shadow-purple-500/30 animate-float-slow" />
           <div
@@ -529,30 +504,26 @@ const GalaxyEnvironment: React.FC = () => {
           />
         </div>
 
-        {/* Subtle Silver-Violet Moon (Lower Left) */}
         <div
           className="hidden md:block absolute bottom-24 left-[8%] w-12 h-12 rounded-full opacity-35 bg-gradient-to-tr from-indigo-950 via-purple-500/60 to-slate-200 shadow-lg shadow-indigo-500/20 animate-float-slow"
           style={{ animationDelay: '2s' }}
         />
       </div>
 
-      {/* Subtle Cosmic Grid */}
       <div className="absolute inset-0 bg-grid-pattern opacity-35" />
-
-      {/* Starfield & Shooting Stars Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
 };
 
 /* ============================================================================
-   3. CYBERPUNK HACKER WORLD 💻
-   - Dark black & deep forest-green background
-   - Matrix-inspired falling binary digits (0s and 1s) glowing in emerald green
-   - Futuristic grid lines, terminal code patterns & digital scanning line
-   - Large stylish white theatrical Joker-style hacker mask with green rim & glitch
+   3. ROMANTIC DREAMLAND 💗
+   - Dreamy blush pink, rose, deep romantic red, soft white & champagne gold
+   - Continuous falling hearts (pink, red, rose, white + sparkling hearts)
+   - Floating rose petals & tiny glowing champagne sparkles
+   - Pink & red heart-shaped balloons with strings floating upwards along edges
    ============================================================================ */
-const CyberpunkEnvironment: React.FC = () => {
+const RomanticEnvironment: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -567,61 +538,205 @@ const CyberpunkEnvironment: React.FC = () => {
     let height = (canvas.height = window.innerHeight);
     const isMobile = width < 768;
 
-    const createStreams = (w: number, h: number) => {
-      const spacing = isMobile ? 28 : 20;
-      const count = Math.ceil(w / spacing);
-      return Array.from({ length: count }, (_, i) => ({
-        x: i * spacing + (Math.random() * 6 - 3),
-        y: Math.random() * h,
-        speed: 1.4 + Math.random() * 2.6,
-        fontSize: isMobile ? 12 : 11 + Math.floor(Math.random() * 6),
-        alpha: 0.22 + Math.random() * 0.45,
-        length: 8 + Math.floor(Math.random() * 12),
-      }));
-    };
-
-    let streams = createStreams(width, height);
-
     const handleResize = () => {
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      streams = createStreams(width, height);
     };
     window.addEventListener('resize', handleResize);
 
+    const drawHeart = (
+      x: number,
+      y: number,
+      size: number,
+      rot: number,
+      color: string,
+      alpha: number,
+      sparkle: boolean
+    ) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      if (sparkle) {
+        ctx.shadowColor = '#f3d58d';
+        ctx.shadowBlur = 10;
+      }
+      const s = size * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.45);
+      ctx.bezierCurveTo(s * 0.1, -s * 0.35, s * 1.15, -s * 0.35, s * 1.15, s * 0.35);
+      ctx.bezierCurveTo(s * 1.15, s * 0.9, s * 0.3, s * 1.3, 0, s * 1.65);
+      ctx.bezierCurveTo(-s * 0.3, s * 1.3, -s * 1.15, s * 0.9, -s * 1.15, s * 0.35);
+      ctx.bezierCurveTo(-s * 1.15, -s * 0.35, -s * 0.1, -s * 0.35, 0, s * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawBalloon = (
+      x: number,
+      y: number,
+      size: number,
+      sway: number,
+      color: string,
+      alpha: number
+    ) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+
+      // Delicate swaying string
+      ctx.strokeStyle = 'rgba(243, 213, 141, 0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.85);
+      ctx.quadraticCurveTo(sway * 10, size * 1.6, sway * 4, size * 2.4);
+      ctx.stroke();
+
+      // Heart balloon body
+      drawHeart(0, -size * 0.15, size, sway * 0.12, color, alpha, false);
+
+      // Soft highlight sheen on balloon
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.24, -size * 0.05, size * 0.1, size * 0.18, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const heartColors = ['#f9a8d4', '#fb7185', '#e11d48', '#fff1f2', '#f472b6'];
+    const heartCount = isMobile ? 36 : 75;
+    const fallingHearts = Array.from({ length: heartCount }, () => {
+      const depth = Math.random();
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: 6 + depth * 9,
+        speedY: 0.45 + depth * 1.0,
+        driftX: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        rot: (Math.random() - 0.5) * 0.45,
+        alpha: 0.28 + depth * 0.48,
+        color: heartColors[Math.floor(Math.random() * heartColors.length)],
+        sparkle: Math.random() < 0.2,
+      };
+    });
+
+    // Rose petals
+    const petalCount = isMobile ? 14 : 28;
+    const petals = Array.from({ length: petalCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 3 + Math.random() * 3.5,
+      speedY: 0.35 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI,
+      alpha: 0.22 + Math.random() * 0.32,
+      color: Math.random() < 0.5 ? '#fb7185' : '#fda4af',
+    }));
+
+    // Floating heart balloons placed along left & right edges (never over center text)
+    const balloonCount = isMobile ? 4 : 8;
+    const balloons = Array.from({ length: balloonCount }, (_, i) => {
+      const onLeft = i % 2 === 0;
+      const edgeBand = isMobile ? width * 0.12 : width * 0.16;
+      const x = onLeft
+        ? 18 + Math.random() * edgeBand
+        : width - 18 - Math.random() * edgeBand;
+      return {
+        x,
+        y: height + 60 + Math.random() * height,
+        size: 16 + Math.random() * 14,
+        speedY: 0.35 + Math.random() * 0.4,
+        phase: Math.random() * Math.PI * 2,
+        color: i % 2 === 0 ? '#f472b6' : '#e11d48',
+        alpha: 0.36 + Math.random() * 0.22,
+        onLeft,
+      };
+    });
+
+    // Champagne sparkles
+    const sparkleCount = isMobile ? 22 : 45;
+    const sparkles = Array.from({ length: sparkleCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.8 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.02 + Math.random() * 0.03,
+    }));
+
     const render = () => {
-      // Soft trail fade for Matrix digital rain
-      ctx.fillStyle = 'rgba(3, 7, 5, 0.22)';
-      ctx.fillRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, height);
 
-      for (const s of streams) {
-        if (!prefersReducedMotion) {
-          s.y += s.speed;
-          if (s.y - s.length * s.fontSize > height) {
-            s.y = -s.fontSize;
-            s.speed = 1.4 + Math.random() * 2.6;
-          }
-        }
-
-        ctx.font = `600 ${s.fontSize}px "JetBrains Mono", monospace`;
-
-        for (let k = 0; k < s.length; k++) {
-          const charY = s.y - k * s.fontSize;
-          if (charY < -s.fontSize || charY > height + s.fontSize) continue;
-
-          const bit = ((Math.floor(s.y / 14) + k + Math.floor(s.x)) & 1) === 0 ? '0' : '1';
-          const fade = 1 - k / s.length;
-
-          if (k === 0) {
-            ctx.fillStyle = `rgba(209, 250, 229, ${Math.min(0.9, s.alpha + 0.35)})`;
-          } else {
-            ctx.fillStyle = `rgba(16, 185, 129, ${s.alpha * fade})`;
-          }
-          ctx.fillText(bit, s.x, charY);
-        }
+      // 1. Soft champagne & rose sparkles
+      for (const sp of sparkles) {
+        if (!prefersReducedMotion) sp.phase += sp.speed;
+        const a = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(sp.phase));
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#f3d58d';
+        ctx.globalAlpha = a;
+        ctx.fill();
       }
 
+      // 2. Rose petals
+      for (const pt of petals) {
+        if (!prefersReducedMotion) {
+          pt.y += pt.speedY;
+          pt.x += Math.sin(pt.y * 0.015 + pt.phase) * 0.5;
+          pt.rot += 0.01;
+          if (pt.y > height + 10) {
+            pt.y = -10;
+            pt.x = Math.random() * width;
+          }
+        }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.r, pt.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Falling Hearts (top -> bottom)
+      for (const h of fallingHearts) {
+        if (!prefersReducedMotion) {
+          h.y += h.speedY;
+          h.x += h.driftX + Math.sin(h.y * 0.012 + h.phase) * 0.4;
+          if (h.y > height + 16) {
+            h.y = -16;
+            h.x = Math.random() * width;
+          }
+          if (h.x < -16) h.x = width + 16;
+          if (h.x > width + 16) h.x = -16;
+        }
+        drawHeart(h.x, h.y, h.size, h.rot, h.color, h.alpha, h.sparkle);
+      }
+
+      // 4. Floating Heart Balloons (bottom -> top along outer edges)
+      for (const b of balloons) {
+        if (!prefersReducedMotion) {
+          b.y -= b.speedY;
+          b.phase += 0.018;
+          if (b.y < -90) {
+            b.y = height + 70 + Math.random() * 120;
+            const edgeBand = isMobile ? width * 0.12 : width * 0.16;
+            b.x = b.onLeft
+              ? 18 + Math.random() * edgeBand
+              : width - 18 - Math.random() * edgeBand;
+          }
+        }
+        const sway = Math.sin(b.phase);
+        drawBalloon(b.x + sway * 10, b.y, b.size, sway, b.color, b.alpha);
+      }
+
+      ctx.globalAlpha = 1;
       animationFrameId = requestAnimationFrame(render);
     };
 
@@ -635,90 +750,31 @@ const CyberpunkEnvironment: React.FC = () => {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-      {/* Deep Black & Forest-Green Backdrop */}
+      {/* Dreamy Blush, Rose & Champagne-Gold Backdrop */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 65% 35%, rgba(6, 78, 59, 0.25) 0%, rgba(3, 10, 6, 0.92) 55%, #020403 100%)',
+            'radial-gradient(ellipse at 30% 15%, rgba(244, 114, 182, 0.2) 0%, rgba(45, 16, 34, 0.92) 52%, #180712 100%)',
         }}
       />
+      <div className="absolute top-[-12%] left-[-8%] w-[52vw] h-[52vw] rounded-full bg-pink-400/18 blur-[130px] animate-pulse-subtle" />
+      <div
+        className="absolute top-[30%] right-[-10%] w-[48vw] h-[48vw] rounded-full bg-rose-600/18 blur-[140px] animate-pulse-subtle"
+        style={{ animationDelay: '1.8s' }}
+      />
+      <div
+        className="absolute bottom-[-12%] left-[22%] w-[50vw] h-[50vw] rounded-full bg-amber-300/12 blur-[150px] animate-pulse-subtle"
+        style={{ animationDelay: '3.2s' }}
+      />
 
-      {/* Futuristic Cyber Grid & Scanlines */}
-      <div className="cyber-grid absolute inset-0 opacity-35" />
-      <div className="cyber-scanlines absolute inset-0 opacity-30" />
-      <div className="cyber-scan-beam" />
+      {/* Subtle Corner Rose & Sparkle Accents */}
+      <div className="hidden sm:block absolute top-24 left-8 text-rose-300/35 text-lg animate-float-slow">❀</div>
+      <div className="hidden sm:block absolute top-36 right-10 text-pink-200/35 text-base animate-float-slow" style={{ animationDelay: '1.5s' }}>✦</div>
+      <div className="hidden md:block absolute bottom-20 right-12 text-rose-300/30 text-lg animate-float-slow" style={{ animationDelay: '2.5s' }}>❀</div>
 
-      {/* Matrix Falling Binary Digits (0s & 1s) Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-75" />
-
-      {/* Subtle Terminal Code Patterns in Background */}
-      <div className="hidden lg:block absolute top-28 left-8 font-mono text-[10px] leading-relaxed text-emerald-400/20 select-none">
-        <div>// SYS_KERNEL :: 0x7F9A_ROOT</div>
-        <div>AUTH_CIPHER :: AES-256-GCM [ACTIVE]</div>
-        <div>NET_STREAM :: 10110010 01101101</div>
-      </div>
-
-      {/* Large Stylish White Theatrical Joker-Style Hacker Mask (Decorative Background Visual) */}
-      <div className="cyber-mask-float absolute right-[-30px] sm:right-6 lg:right-14 top-20 sm:top-24 w-64 sm:w-80 lg:w-[400px] opacity-[0.16] sm:opacity-[0.2] select-none">
-        <svg viewBox="0 0 320 380" className="w-full h-auto drop-shadow-[0_0_28px_rgba(16,185,129,0.55)]">
-          <defs>
-            <linearGradient id="maskShell" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="55%" stopColor="#e2e8f0" />
-              <stop offset="100%" stopColor="#94a3b8" />
-            </linearGradient>
-            <linearGradient id="maskEmerald" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#34d399" />
-              <stop offset="100%" stopColor="#059669" />
-            </linearGradient>
-          </defs>
-
-          {/* Theatrical Jester/Mask Outer Silhouette */}
-          <path
-            d="M160 22 C226 22 272 72 272 146 C272 222 238 296 196 336 C178 354 168 360 160 360 C152 360 142 354 124 336 C82 296 48 222 48 146 C48 72 94 22 160 22 Z"
-            fill="url(#maskShell)"
-            stroke="#10b981"
-            strokeWidth="2.5"
-          />
-
-          {/* Sculpted Cheek & Forehead Contour Lines */}
-          <path
-            d="M160 38 L160 105 M76 155 Q110 198 122 260 M244 155 Q210 198 198 260"
-            stroke="#64748b"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            fill="none"
-          />
-
-          {/* Theatrical Diamond Brows & Cheek Accents */}
-          <polygon points="108,108 118,122 108,136 98,122" fill="url(#maskEmerald)" />
-          <polygon points="212,108 222,122 212,136 202,122" fill="url(#maskEmerald)" />
-
-          {/* Piercing Mask Eyes */}
-          <path d="M84 154 Q112 138 138 158 Q114 176 84 154 Z" fill="#030705" stroke="#10b981" strokeWidth="1.8" />
-          <path d="M236 154 Q208 138 182 158 Q206 176 236 154 Z" fill="#030705" stroke="#10b981" strokeWidth="1.8" />
-          <circle cx="112" cy="156" r="4.5" fill="#00ff88" />
-          <circle cx="208" cy="156" r="4.5" fill="#00ff88" />
-
-          {/* Stylized Nose Bridge */}
-          <path d="M160 152 L149 208 L160 216 L171 208 Z" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
-
-          {/* Mysterious Theatrical Joker Smile */}
-          <path
-            d="M92 240 Q160 302 228 240 Q196 276 160 278 Q124 276 92 240 Z"
-            fill="#030705"
-            stroke="#10b981"
-            strokeWidth="2"
-          />
-          <path
-            d="M84 234 Q90 242 96 244 M236 234 Q230 242 224 244"
-            stroke="#10b981"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+      {/* Falling Hearts, Rose Petals, Sparkles & Heart Balloons Canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
 };
@@ -729,8 +785,8 @@ export const BackgroundEffects: React.FC = () => {
   if (theme === 'christmas') {
     return <ChristmasEnvironment key="christmas" />;
   }
-  if (theme === 'cyberpunk') {
-    return <CyberpunkEnvironment key="cyberpunk" />;
+  if (theme === 'romantic') {
+    return <RomanticEnvironment key="romantic" />;
   }
   return <GalaxyEnvironment key="galaxy" />;
 };

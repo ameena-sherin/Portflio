@@ -10,7 +10,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenResume, onOpenThemeStudio }) => {
   const { theme } = useTheme();
-  const themeBadge = theme === 'christmas' ? '🎄' : theme === 'cyberpunk' ? '💻' : '🌌';
+  const themeBadge = theme === 'christmas' ? '🎄' : theme === 'romantic' ? '💗' : '🌌';
   const [activeSection, setActiveSection] = useState('hero');
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

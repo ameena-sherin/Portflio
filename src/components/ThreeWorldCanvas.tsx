@@ -114,14 +114,14 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
           orb: new THREE.Color(0xfde047),
           fog: new THREE.Color(0x06140d),
         },
-        cyberpunk: {
-          key: new THREE.Color(0xd1fae5),
-          fill: new THREE.Color(0x065f46),
-          rim: new THREE.Color(0x00ff88),
-          rimPink: new THREE.Color(0x94a3b8),
-          ambient: new THREE.Color(0x04120a),
-          orb: new THREE.Color(0x10b981),
-          fog: new THREE.Color(0x030504),
+        romantic: {
+          key: new THREE.Color(0xffe4e6),
+          fill: new THREE.Color(0xf472b6),
+          rim: new THREE.Color(0xe11d48),
+          rimPink: new THREE.Color(0xf3d58d),
+          ambient: new THREE.Color(0x2a0f1f),
+          orb: new THREE.Color(0xf9a8d4),
+          fog: new THREE.Color(0x1b0914),
         },
       };
 
@@ -204,20 +204,7 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       const uiGroup = new THREE.Group();
       scene.add(uiGroup);
 
-      // Element A: 3D Wireframe Card
-      const wireframeCardGeo = new THREE.PlaneGeometry(1.2, 0.75, 12, 8);
-      const wireframeCardMat = new THREE.MeshBasicMaterial({
-        color: 0x8b5cf6,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.35,
-      });
-      const wireframeCard = new THREE.Mesh(wireframeCardGeo, wireframeCardMat);
-      wireframeCard.position.set(-2.5, 0.8, -0.8);
-      wireframeCard.rotation.set(0.1, 0.3, -0.05);
-      uiGroup.add(wireframeCard);
-
-      // Element B: 3D Figma Frame outline with auto-layout tag
+      // Element A: 3D Figma Frame outline
       const figmaFrameGeo = new THREE.BoxGeometry(0.9, 0.6, 0.04);
       const figmaFrameMat = new THREE.MeshStandardMaterial({
         color: 0x1f1f3d,
@@ -231,28 +218,7 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       figmaFrame.rotation.set(-0.15, -0.25, 0.08);
       uiGroup.add(figmaFrame);
 
-      // Element C: 3D Color Palette Swatch (Floating 4 Color Pills)
-      const swatchGroup = new THREE.Group();
-      swatchGroup.position.set(-2.4, -1.0, -0.4);
-      swatchGroup.rotation.set(0.15, 0.35, -0.1);
-      const swatchColors = [0xd8b4fe, 0xa855f7, 0xf472b6, 0x1e1b4b];
-      swatchColors.forEach((col, idx) => {
-        const pillGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.3, 16);
-        const pillMat = new THREE.MeshStandardMaterial({
-          color: col,
-          emissive: col,
-          emissiveIntensity: 0.3,
-          roughness: 0.2,
-          metalness: 0.5,
-        });
-        const pill = new THREE.Mesh(pillGeo, pillMat);
-        pill.rotation.z = Math.PI / 2;
-        pill.position.x = (idx - 1.5) * 0.22;
-        swatchGroup.add(pill);
-      });
-      uiGroup.add(swatchGroup);
-
-      // Element D: Floating Glass Ring
+      // Element B: Floating Glass Ring
       const ringGeo = new THREE.TorusGeometry(0.4, 0.025, 16, 64);
       const ringMat = new THREE.MeshPhysicalMaterial({
         color: 0xd8b4fe,
@@ -440,6 +406,11 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         orbMaterial.color.lerp(mood.orb, 0.05);
         orbMaterial.emissive.lerp(mood.orb, 0.05);
         orbLight.color.lerp(mood.orb, 0.05);
+        ringMat.color.lerp(mood.orb, 0.05);
+        ringMat.emissive.lerp(mood.rim, 0.05);
+        figmaFrameMat.emissive.lerp(mood.fill, 0.05);
+        ledMat.color.lerp(mood.rim, 0.05);
+        screenMat.color.lerp(mood.rim, 0.05);
         if (scene.fog instanceof THREE.FogExp2) {
           scene.fog.color.lerp(mood.fog, 0.05);
         }
@@ -552,7 +523,6 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         // UI Floating Elements Gentle Sway
         uiGroup.position.y = Math.sin(time * 0.0014) * 0.08;
         uiGroup.rotation.y = (mouse.x - 0.5) * 0.12;
-        wireframeCard.rotation.z = -0.05 + Math.sin(time * 0.0012) * 0.05;
         figmaFrame.rotation.y = -0.25 + Math.cos(time * 0.0015) * 0.06;
         glassRing.rotation.x += 0.003;
         glassRing.rotation.y += 0.004;
