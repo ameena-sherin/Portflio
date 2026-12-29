@@ -82,7 +82,7 @@ export const PROJECTS: Project[] = [
       "A comprehensive data analytics and visualization project created during the BuildX Data Analytics Bootcamp. Examines student academic metrics, department benchmarks, placement percentages, and recruitment trends through interactive visual storytelling.",
     technologies: ["Python", "Pandas", "Excel", "Power BI", "DAX"],
     githubUrl: "https://github.com/ameena-sherin/BuildX-Analytics-Ameena_Sherin",
-    image: "/projects/project-placement.png",
+    image: "./projects/project-placement.png",
     type: "analytics",
     highlights: [
       "Branch-wise placement rate comparisons & department benchmarks across 6 engineering branches",
@@ -105,7 +105,7 @@ export const PROJECTS: Project[] = [
       "An interactive web calculator engineered with a tactile, dark iOS/macOS inspired user interface. Features responsive touch feedback, keyboard input handling, decimal precision calculations, and modern micro-interactions.",
     technologies: ["HTML", "CSS", "JavaScript"],
     githubUrl: "https://github.com/ameena-sherin/web-calculator",
-    image: "/projects/project-calculator.jpg",
+    image: "./projects/project-calculator.jpg",
     type: "calculator",
     highlights: [
       "Immediate arithmetic evaluation with decimal precision handling and operator chaining",
@@ -128,7 +128,7 @@ export const PROJECTS: Project[] = [
       "A simple interactive chatbot interface designed to demonstrate natural client-side conversational flows, quick response chips, simulated typing latency, and responsive chat bubble geometry.",
     technologies: ["HTML", "CSS", "JavaScript"],
     githubUrl: "https://github.com/ameena-sherin/chat-box-project",
-    image: "/projects/project-chatbot.jpg",
+    image: "./projects/project-chatbot.jpg",
     type: "chatbot",
     highlights: [
       "Conversational UI with natural message bubble hierarchy and sender avatars",
@@ -151,7 +151,7 @@ export const PROJECTS: Project[] = [
       "A comprehensive UI/UX redesign concept for the APJ Abdul Kalam Technological University (KTU) website. Solved fragmented navigation by architecting an intuitive student portal with quick-access notifications, exam results, syllabus downloads, and responsive mobile layouts in Figma.",
     technologies: ["Figma", "UI/UX Design", "Wireframing", "Design System", "Prototyping"],
     figmaUrl: "https://www.figma.com/design/3AxbPV6HSIYEMY0Thxjj",
-    image: "/projects/project-ktu.png",
+    image: "./projects/project-ktu.png",
     type: "design",
     highlights: [
       "Streamlined navigation hierarchy reducing clicks to key student notices by 60%",
@@ -290,7 +290,6 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: "Internship & Programming",
     description: "Two-week intensive internship in core Python programming, problem decomposition, data structures, and analytical problem-solving at Govt. Cyberpark, Kozhikode.",
     badgeColor: "from-purple-500/20 to-indigo-500/20 border-purple-500/30 text-purple-300",
-    image: " ",
     skills: ["Python", "Data Structures", "Algorithms", "Govt. Cyberpark"]
   },
   {

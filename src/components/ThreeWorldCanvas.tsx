@@ -347,7 +347,7 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       let eyeMeshRight: THREE.Mesh | null = null;
 
       textureLoader.load(
-        '/ameena_character_hq.png',
+        './ameena_character_hq.png',
         (charTexture) => {
           charTexture.colorSpace = THREE.SRGBColorSpace;
           charTexture.minFilter = THREE.LinearFilter;
