@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Mail, Check, FileText, Github, Linkedin, Instagram } from 'lucide-react';
+import { Menu, X, Mail, Check, FileText, Github, Linkedin, Instagram, Palette } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { useTheme } from '../context/ThemeContext';
 
 interface NavbarProps {
   onOpenResume: () => void;
+  onOpenThemeStudio: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenResume, onOpenThemeStudio }) => {
+  const { theme } = useTheme();
+  const themeBadge = theme === 'christmas' ? '🎄' : theme === 'cyberpunk' ? '⚡' : '🌌';
   const [activeSection, setActiveSection] = useState('hero');
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -140,8 +144,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
             </nav>
 
             <button
+              type="button"
+              onClick={onOpenThemeStudio}
+              className="ml-2 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-lavender-400/50 text-slate-200 hover:text-white text-xs font-mono font-semibold tracking-wide flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+              title="Open Theme Studio"
+            >
+              <Palette className="w-3.5 h-3.5 text-lavender-400" />
+              <span>Theme Studio</span>
+              <span aria-hidden="true">{themeBadge}</span>
+            </button>
+
+            <button
               onClick={onOpenResume}
-              className="ml-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-lavender-600 via-purple-600 to-accentPink-600 hover:opacity-90 text-white text-xs font-mono font-semibold tracking-wide flex items-center gap-2 shadow-lg shadow-purple-600/25 transition-transform hover:scale-105 active:scale-95"
+              className="ml-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-lavender-600 via-purple-600 to-accentPink-600 hover:opacity-90 text-white text-xs font-mono font-semibold tracking-wide flex items-center gap-2 shadow-lg shadow-purple-600/25 transition-transform hover:scale-105 active:scale-95"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>RESUME</span>
@@ -150,6 +165,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
 
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenThemeStudio}
+              className="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-mono flex items-center gap-1"
+              aria-label="Open Theme Studio"
+            >
+              <Palette className="w-3.5 h-3.5 text-lavender-400" />
+              <span aria-hidden="true">{themeBadge}</span>
+            </button>
             <button
               onClick={onOpenResume}
               className="px-3 py-1.5 rounded-xl bg-purple-600/20 border border-purple-500/40 text-lavender-200 text-xs font-mono"
@@ -206,11 +230,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
               ))}
 
               <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenThemeStudio();
+                }}
+                className="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-display font-bold text-slate-200 hover:text-white hover:bg-white/5 transition-colors mt-1"
+              >
+                <Palette className="w-5 h-5 text-lavender-400" />
+                <span>THEME STUDIO {themeBadge}</span>
+              </button>
+
+              <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenResume();
                 }}
-                className="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-display font-bold text-lavender-300 hover:text-white hover:bg-purple-500/10 transition-colors mt-2"
+                className="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-display font-bold text-lavender-300 hover:text-white hover:bg-purple-500/10 transition-colors mt-1"
               >
                 <FileText className="w-5 h-5 text-lavender-400" />
                 <span>VIEW RESUME</span>

@@ -200,3 +200,148 @@ textarea:focus-visible {
     transition-delay: 0s !important;
   }
 }
+
+/* =========================================================
+   PORTFOLIO THEME STUDIO OVERRIDES
+   1. Galaxy (Default): Deep purple, navy & black
+   2. Christmas: Red, green, white & gold
+   3. Cyberpunk: Dark black, electric blue, purple & neon pink
+   ========================================================= */
+
+/* --- CHRISTMAS THEME 🎄 --- */
+html[data-theme="christmas"] body,
+html[data-theme="christmas"] .theme-shell {
+  background-color: #07140d !important;
+  color: #f8fafc;
+}
+
+html[data-theme="christmas"] ::-webkit-scrollbar-track {
+  background: #07140d;
+}
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb {
+  background: #15803d;
+}
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb:hover {
+  background: #dc2626;
+}
+
+html[data-theme="christmas"] .glass-panel {
+  background: rgba(10, 28, 18, 0.74);
+  border-color: rgba(251, 191, 36, 0.2);
+}
+
+html[data-theme="christmas"] .gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #fef08a 45%, #f87171 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="christmas"] .gradient-text-accent {
+  background: linear-gradient(135deg, #fef08a 0%, #ef4444 50%, #22c55e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="christmas"] .text-stroke-purple {
+  -webkit-text-stroke: 1.5px rgba(251, 191, 36, 0.5);
+  text-shadow: 0 0 24px rgba(220, 38, 38, 0.35);
+}
+
+html[data-theme="christmas"] .bg-gradient-to-r.from-purple-600,
+html[data-theme="christmas"] .bg-gradient-to-r.from-lavender-600 {
+  background-image: linear-gradient(to right, #dc2626, #15803d, #d97706) !important;
+}
+
+html[data-theme="christmas"] .text-lavender-400,
+html[data-theme="christmas"] .text-lavender-300 {
+  color: #fde047 !important;
+}
+
+html[data-theme="christmas"] .border-lavender-500\/30,
+html[data-theme="christmas"] .border-purple-500\/30 {
+  border-color: rgba(251, 191, 36, 0.32) !important;
+}
+
+/* --- CYBERPUNK THEME ⚡ --- */
+html[data-theme="cyberpunk"] body,
+html[data-theme="cyberpunk"] .theme-shell {
+  background-color: #05050a !important;
+  color: #f8fafc;
+}
+
+html[data-theme="cyberpunk"] ::-webkit-scrollbar-track {
+  background: #05050a;
+}
+html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb {
+  background: #0284c7;
+}
+html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb:hover {
+  background: #ff007f;
+}
+
+html[data-theme="cyberpunk"] .glass-panel {
+  background: rgba(8, 8, 18, 0.78);
+  border-color: rgba(0, 240, 255, 0.25);
+}
+
+html[data-theme="cyberpunk"] .gradient-text {
+  background: linear-gradient(135deg, #00f0ff 0%, #c084fc 50%, #ff007f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="cyberpunk"] .gradient-text-accent {
+  background: linear-gradient(135deg, #00f0ff 0%, #a855f7 50%, #ff007f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="cyberpunk"] .text-stroke-purple {
+  -webkit-text-stroke: 1.5px rgba(0, 240, 255, 0.6);
+  text-shadow: 0 0 25px rgba(255, 0, 127, 0.45);
+}
+
+html[data-theme="cyberpunk"] .bg-gradient-to-r.from-purple-600,
+html[data-theme="cyberpunk"] .bg-gradient-to-r.from-lavender-600 {
+  background-image: linear-gradient(to right, #06b6d4, #9333ea, #ec4899) !important;
+}
+
+html[data-theme="cyberpunk"] .text-lavender-400,
+html[data-theme="cyberpunk"] .text-lavender-300 {
+  color: #38bdf8 !important;
+}
+
+html[data-theme="cyberpunk"] .border-lavender-500\/30,
+html[data-theme="cyberpunk"] .border-purple-500\/30 {
+  border-color: rgba(0, 240, 255, 0.35) !important;
+}
+
+.cyber-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 240, 255, 0.04) 0px,
+    rgba(0, 240, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@keyframes cyberGlitch {
+  0%, 92%, 100% {
+    transform: translate(0, 0);
+    text-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  }
+  94% {
+    transform: translate(-1.5px, 0.5px);
+    text-shadow: -2px 0 #00f0ff, 2px 0 #ff007f;
+  }
+  96% {
+    transform: translate(1.5px, -0.5px);
+    text-shadow: 2px 0 #00f0ff, -2px 0 #ff007f;
+  }
+}
+
+html[data-theme="cyberpunk"] h1,
+html[data-theme="cyberpunk"] h2 {
+  animation: cyberGlitch 6s infinite;
+}

@@ -1,30 +1,28 @@
 import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import * as THREE from 'three';
+import { PortfolioTheme, useTheme } from '../context/ThemeContext';
 
 export type CharacterMode = 'hero' | 'about' | 'internship-typing' | 'work' | 'techstack' | 'contact';
-export type LightingMood = 'lavender' | 'midnight' | 'sunset';
 
 export interface ThreeWorldCanvasRef {
   triggerWave: () => void;
-  setMood: (mood: LightingMood) => void;
   resetView: () => void;
   setMode: (mode: CharacterMode) => void;
 }
 
 interface ThreeWorldCanvasProps {
-  initialMood?: LightingMood;
   onInteract?: (type: string) => void;
 }
 
 export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvasProps>(
-  ({ initialMood = 'lavender', onInteract }, ref) => {
+  ({ onInteract }, ref) => {
+    const { theme } = useTheme();
     const containerRef = useRef<HTMLDivElement | null>(null);
-    const [currentMood, setCurrentMood] = useState<LightingMood>(initialMood);
     const [statusBadge, setStatusBadge] = useState<string>('3D Scene Active • Tracking Cursor');
     const [isWaving, setIsWaving] = useState(false);
 
     // Refs for animation loop
-    const moodRef = useRef<LightingMood>(initialMood);
+    const themeRef = useRef<PortfolioTheme>(theme);
     const waveTriggerRef = useRef<number>(0);
     const scrollProgressRef = useRef<number>(0);
     const mouseRef = useRef<{ x: number; y: number; targetX: number; targetY: number }>({
@@ -33,6 +31,10 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       targetX: 0.5,
       targetY: 0.5,
     });
+
+    useEffect(() => {
+      themeRef.current = theme;
+    }, [theme]);
 
     useImperativeHandle(ref, () => ({
       triggerWave: () => {
@@ -45,20 +47,13 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
           setStatusBadge('3D Scene Active • Tracking Cursor');
         }, 2400);
       },
-      setMood: (mood: LightingMood) => {
-        moodRef.current = mood;
-        setCurrentMood(mood);
-        setStatusBadge(`Lighting: ${mood.toUpperCase()} MOOD`);
-        if (onInteract) onInteract(`mood-${mood}`);
-        setTimeout(() => setStatusBadge('3D Scene Active • Tracking Cursor'), 2000);
-      },
       resetView: () => {
         mouseRef.current.targetX = 0.5;
         mouseRef.current.targetY = 0.5;
         setStatusBadge('Gaze & Perspective Centered');
         setTimeout(() => setStatusBadge('3D Scene Active • Tracking Cursor'), 1500);
       },
-      setMode: (mode: CharacterMode) => {
+      setMode: (_mode: CharacterMode) => {
         // Dynamic mode override
       },
     }));
@@ -88,58 +83,73 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       renderer.toneMappingExposure = 1.25;
       container.appendChild(renderer.domElement);
 
-      // 2. Lighting System with Mood Palettes
-      const moodPalettes = {
-        lavender: {
+      // 2. Lighting System synced to the 3 Portfolio Themes
+      const themePalettes: Record<
+        PortfolioTheme,
+        {
+          key: THREE.Color;
+          fill: THREE.Color;
+          rim: THREE.Color;
+          rimPink: THREE.Color;
+          ambient: THREE.Color;
+          orb: THREE.Color;
+          fog: THREE.Color;
+        }
+      > = {
+        galaxy: {
           key: new THREE.Color(0xe9d5ff),
           fill: new THREE.Color(0x818cf8),
           rim: new THREE.Color(0xa855f7),
           rimPink: new THREE.Color(0xf472b6),
           ambient: new THREE.Color(0x130e26),
           orb: new THREE.Color(0xd8b4fe),
+          fog: new THREE.Color(0x07070b),
         },
-        midnight: {
-          key: new THREE.Color(0x7dd3fc),
-          fill: new THREE.Color(0x0284c7),
-          rim: new THREE.Color(0x38bdf8),
-          rimPink: new THREE.Color(0x818cf8),
-          ambient: new THREE.Color(0x071529),
-          orb: new THREE.Color(0x38bdf8),
+        christmas: {
+          key: new THREE.Color(0xfef3c7),
+          fill: new THREE.Color(0x16a34a),
+          rim: new THREE.Color(0xdc2626),
+          rimPink: new THREE.Color(0xfbbf24),
+          ambient: new THREE.Color(0x142419),
+          orb: new THREE.Color(0xfbbf24),
+          fog: new THREE.Color(0x06120c),
         },
-        sunset: {
-          key: new THREE.Color(0xfef08a),
-          fill: new THREE.Color(0xf97316),
-          rim: new THREE.Color(0xf43f5e),
-          rimPink: new THREE.Color(0xd946ef),
-          ambient: new THREE.Color(0x280b26),
-          orb: new THREE.Color(0xfb7185),
+        cyberpunk: {
+          key: new THREE.Color(0x67e8f9),
+          fill: new THREE.Color(0x00f0ff),
+          rim: new THREE.Color(0x9333ea),
+          rimPink: new THREE.Color(0xff007f),
+          ambient: new THREE.Color(0x0d061c),
+          orb: new THREE.Color(0x00f0ff),
+          fog: new THREE.Color(0x05050a),
         },
       };
 
-      const ambientLight = new THREE.AmbientLight(moodPalettes.lavender.ambient, 1.8);
+      const initialPalette = themePalettes[themeRef.current];
+      const ambientLight = new THREE.AmbientLight(initialPalette.ambient, 1.8);
       scene.add(ambientLight);
 
-      const keyLight = new THREE.DirectionalLight(moodPalettes.lavender.key, 2.2);
+      const keyLight = new THREE.DirectionalLight(initialPalette.key, 2.2);
       keyLight.position.set(2.5, 3.5, 4.0);
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(moodPalettes.lavender.fill, 1.4);
+      const fillLight = new THREE.DirectionalLight(initialPalette.fill, 1.4);
       fillLight.position.set(-3.5, -0.5, 2.5);
       scene.add(fillLight);
 
-      const rimLightPurple = new THREE.DirectionalLight(moodPalettes.lavender.rim, 3.8);
+      const rimLightPurple = new THREE.DirectionalLight(initialPalette.rim, 3.8);
       rimLightPurple.position.set(-3.0, 2.5, -2.5);
       scene.add(rimLightPurple);
 
-      const rimLightPink = new THREE.DirectionalLight(moodPalettes.lavender.rimPink, 3.0);
+      const rimLightPink = new THREE.DirectionalLight(initialPalette.rimPink, 3.0);
       rimLightPink.position.set(3.0, 1.8, -2.0);
       scene.add(rimLightPink);
 
-      // 3. Floating Glowing Lavender Orb (Iconic from reference image)
+      // 3. Floating Glowing Orb
       const orbGeometry = new THREE.SphereGeometry(0.32, 32, 32);
       const orbMaterial = new THREE.MeshStandardMaterial({
-        color: moodPalettes.lavender.orb,
-        emissive: moodPalettes.lavender.orb,
+        color: initialPalette.orb,
+        emissive: initialPalette.orb,
         emissiveIntensity: 0.85,
         roughness: 0.15,
         metalness: 0.1,
@@ -149,7 +159,7 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       scene.add(glowingOrb);
 
       // Orb Point Light
-      const orbLight = new THREE.PointLight(moodPalettes.lavender.orb, 2.4, 4.5);
+      const orbLight = new THREE.PointLight(initialPalette.orb, 2.4, 4.5);
       orbLight.position.copy(glowingOrb.position);
       scene.add(orbLight);
 
@@ -343,8 +353,6 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
 
       // Load Ameena Sherin transparent cutout
       let characterMesh: THREE.Mesh | null = null;
-      let eyeMeshLeft: THREE.Mesh | null = null;
-      let eyeMeshRight: THREE.Mesh | null = null;
 
       textureLoader.load(
         './ameena_character_hq.png',
@@ -371,25 +379,6 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
           characterMesh = new THREE.Mesh(charGeo, charMat);
           characterMesh.position.set(0, 0, 0);
           characterGroup.add(characterMesh);
-
-          // Subtle Eye Tracking Pupils (Layered behind/with face)
-          // Expressive brown iris centers
-          const irisGeo = new THREE.CircleGeometry(0.045, 16);
-          const irisMat = new THREE.MeshBasicMaterial({
-            color: 0x3d1d11,
-            transparent: true,
-            opacity: 0.85,
-          });
-
-          // Left pupil (viewer left)
-          eyeMeshLeft = new THREE.Mesh(irisGeo, irisMat);
-          eyeMeshLeft.position.set(-0.16, 0.86, 0.015);
-          characterGroup.add(eyeMeshLeft);
-
-          // Right pupil (viewer right)
-          eyeMeshRight = new THREE.Mesh(irisGeo, irisMat);
-          eyeMeshRight.position.set(0.24, 0.85, 0.015);
-          characterGroup.add(eyeMeshRight);
         },
         undefined,
         (err) => {
@@ -424,12 +413,9 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
       };
       window.addEventListener('resize', handleResize);
 
-      // 11. Render Loop: Physics, Blinking, Breathing, Scroll Story Transitions
+      // 11. Render Loop: Physics, Breathing, Scroll Story Transitions
       let animationFrameId: number;
       let lastTime = performance.now();
-      let nextBlinkTime = performance.now() + 3000;
-      let isBlinkingNow = false;
-      let blinkStartTime = 0;
 
       const animate = (time: number) => {
         animationFrameId = requestAnimationFrame(animate);
@@ -443,9 +429,10 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         mouse.y += (mouse.targetY - mouse.y) * 0.06;
 
         const scrollProgress = scrollProgressRef.current;
-        const mood = moodPalettes[moodRef.current];
+        const mood = themePalettes[themeRef.current];
 
-        // Smooth Lighting Mood Transition
+        // Smooth Lighting Theme Transition
+        ambientLight.color.lerp(mood.ambient, 0.05);
         keyLight.color.lerp(mood.key, 0.05);
         fillLight.color.lerp(mood.fill, 0.05);
         rimLightPurple.color.lerp(mood.rim, 0.05);
@@ -453,24 +440,8 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         orbMaterial.color.lerp(mood.orb, 0.05);
         orbMaterial.emissive.lerp(mood.orb, 0.05);
         orbLight.color.lerp(mood.orb, 0.05);
-
-        // Blinking Logic (Natural periodic blinking)
-        if (time > nextBlinkTime && !isBlinkingNow) {
-          isBlinkingNow = true;
-          blinkStartTime = time;
-          nextBlinkTime = time + 3200 + Math.random() * 2600;
-        }
-
-        let eyeScaleY = 1.0;
-        if (isBlinkingNow) {
-          const blinkElapsed = time - blinkStartTime;
-          if (blinkElapsed < 160) {
-            // Eyelid closes and opens
-            const phase = Math.sin((blinkElapsed / 160) * Math.PI);
-            eyeScaleY = Math.max(0.08, 1.0 - phase * 0.92);
-          } else {
-            isBlinkingNow = false;
-          }
+        if (scene.fog instanceof THREE.FogExp2) {
+          scene.fog.color.lerp(mood.fog, 0.05);
         }
 
         // Breathing & Idle Physics
@@ -569,20 +540,6 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
         camera.position.y += (targetCamY - camera.position.y) * 0.05;
         camera.position.z += (targetCamZ - camera.position.z) * 0.05;
 
-        // Eye Tracking Shift (Pupils track visitor's cursor within anatomical bounds)
-        if (eyeMeshLeft && eyeMeshRight) {
-          const eyeLookX = (mouse.x - 0.5) * 0.035;
-          const eyeLookY = -(mouse.y - 0.5) * 0.025;
-
-          eyeMeshLeft.position.x = -0.16 + eyeLookX;
-          eyeMeshLeft.position.y = 0.86 + eyeLookY;
-          eyeMeshLeft.scale.set(1.0, eyeScaleY, 1.0);
-
-          eyeMeshRight.position.x = 0.24 + eyeLookX;
-          eyeMeshRight.position.y = 0.85 + eyeLookY;
-          eyeMeshRight.scale.set(1.0, eyeScaleY, 1.0);
-        }
-
         // Floating Glowing Orb Animation (Levitation bob)
         glowingOrb.position.y = 1.35 + Math.sin(time * 0.0018) * 0.12;
         glowingOrb.position.x = 2.2 + (mouse.x - 0.5) * 0.4;
@@ -631,46 +588,13 @@ export const ThreeWorldCanvas = forwardRef<ThreeWorldCanvasRef, ThreeWorldCanvas
 
           {/* Say Hi / Wave Button */}
           <button
+            type="button"
             onClick={() => ref && 'current' in ref && ref.current?.triggerWave()}
             className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-lavender-200 hover:text-white text-xs font-mono transition-all active:scale-95"
             title="Ameena waves to you"
           >
-            <span>Wave 👋</span>
+            <span>{isWaving ? 'Waving 👋' : 'Wave 👋'}</span>
           </button>
-
-          {/* Mood Selectors */}
-          <div className="flex items-center gap-1 pl-1">
-            <button
-              onClick={() => ref && 'current' in ref && ref.current?.setMood('lavender')}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-mono transition-all ${
-                currentMood === 'lavender'
-                  ? 'bg-lavender-600 text-white font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Lavender
-            </button>
-            <button
-              onClick={() => ref && 'current' in ref && ref.current?.setMood('midnight')}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-mono transition-all ${
-                currentMood === 'midnight'
-                  ? 'bg-sky-600 text-white font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Midnight
-            </button>
-            <button
-              onClick={() => ref && 'current' in ref && ref.current?.setMood('sunset')}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-mono transition-all ${
-                currentMood === 'sunset'
-                  ? 'bg-rose-600 text-white font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Sunset
-            </button>
-          </div>
         </div>
       </div>
     );
